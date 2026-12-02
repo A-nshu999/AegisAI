@@ -1,0 +1,311 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/space-grotesk/500.css";
+@import "@fontsource/space-grotesk/600.css";
+@import "@fontsource/space-grotesk/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", "Inter", sans-serif;
+  --font-condensed: "Space Grotesk", "Inter", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  /* Palette A: Public Landing */
+  --pub-bg: #F8FAFC;
+  --pub-surface: #FFFFFF;
+  --pub-text: #172033;
+  --pub-muted: #64748B;
+  --pub-blue: #1769AA;
+  --pub-navy: #163A63;
+  --pub-teal: #0F9D91;
+  --pub-border: #E2E8F0;
+
+  /* Palette B: Authority Command Center */
+  --auth-bg: #0B1220;
+  --auth-bg-2: #111C2E;
+  --auth-surface: #17243A;
+  --auth-elevated: #20324A;
+  --auth-text: #F8FAFC;
+  --auth-muted: #A7B4C7;
+  --auth-cyan: #38BDF8;
+  --auth-teal: #2DD4BF;
+  --auth-border: #293B52;
+
+  /* Palette C: Citizen Portal */
+  --cit-bg: #F0FDF4;
+  --cit-surface: #FFFFFF;
+  --cit-text: #1F2937;
+  --cit-muted: #64748B;
+  --cit-green: #15803D;
+  --cit-blue: #2563EB;
+  --cit-border: #DCFCE7;
+
+  /* Palette D: Analytics & Intelligence */
+  --ana-bg: #F1F5F9;
+  --ana-surface: #FFFFFF;
+  --ana-text: #1E293B;
+  --ana-muted: #64748B;
+  --ana-slate: #475569;
+  --ana-violet: #7C3AED;
+  --ana-cyan: #0891B2;
+  --ana-border: #E2E8F0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+.font-condensed {
+  font-family: var(--font-display);
+}
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Solid-surface Authority Backdrop (NO gradients) */
+.aegis-backdrop {
+  background-color: #0B1220;
+}
+
+/* Solid Authority Surface Card */
+.aegis-panel {
+  position: relative;
+  background-color: #17243A;
+  border: 1px solid #293B52;
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(5, 11, 24, 0.28);
+}
+
+/* Restrained Glass Surfaces */
+.glass-light {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.08);
+}
+
+/* Authority Glassmorphism (Section 4 exact values) */
+.glass-dark,
+.glass-authority {
+  background: rgba(23, 36, 58, 0.82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.18);
+}
+
+.glass-green {
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid #DCFCE7;
+  box-shadow: 0 8px 28px rgba(21, 128, 61, 0.08);
+}
+
+/* Subtle dot/grid background without CSS gradients */
+.aegis-graticule {
+  background-color: transparent;
+}
+
+.aegis-hatched {
+  background-color: #111C2E;
+  border-style: dashed !important;
+}
+
+/* Labels & KPI Typography */
+.aegis-label {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #A7B4C7;
+}
+
+.aegis-kpi-value {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  color: #F8FAFC;
+}
+
+.aegis-active-glow {
+  border-color: #38BDF8 !important;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45), 0 6px 20px rgba(56, 189, 248, 0.14);
+}
+
+/* Solid Buttons — ZERO gradients */
+.aegis-btn-primary {
+  background-color: #38BDF8;
+  color: #0B1220;
+  font-weight: 600;
+  border-radius: 8px;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+.aegis-btn-primary:hover:not(:disabled) {
+  background-color: #7DD3FC;
+}
+.aegis-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.aegis-btn-secondary {
+  background-color: #20324A;
+  border: 1px solid #293B52;
+  color: #F8FAFC;
+  font-weight: 500;
+  border-radius: 8px;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.aegis-btn-secondary:hover:not(:disabled) {
+  border-color: #38BDF8;
+  background-color: #273D59;
+}
+
+.btn-public-primary {
+  background-color: #1769AA;
+  color: #FFFFFF;
+  font-weight: 600;
+  border-radius: 8px;
+  transition: background-color 150ms ease;
+}
+.btn-public-primary:hover:not(:disabled) {
+  background-color: #163A63;
+}
+
+.btn-citizen-primary {
+  background-color: #15803D;
+  color: #FFFFFF;
+  font-weight: 600;
+  border-radius: 8px;
+  transition: background-color 150ms ease;
+}
+.btn-citizen-primary:hover:not(:disabled) {
+  background-color: #166534;
+}
+
+/* Accessible focus ring */
+:focus-visible {
+  outline: 2px solid #38BDF8;
+  outline-offset: 2px;
+}
+
+/* Preserved Esri Basemap Filters (Section 27 protection) */
+.aegis-map-tiles {
+  filter: sepia(0.45) hue-rotate(185deg) saturate(1.8) brightness(0.88) contrast(1.12);
+}
+
+.aegis-map-labels {
+  filter: sepia(0.35) hue-rotate(175deg) saturate(1.4) brightness(1.08) contrast(1.05);
+}
+
+.aegis-map-satellite {
+  filter: brightness(0.88) contrast(1.06) saturate(0.95);
+}
+
+.leaflet-container {
+  background: #0B1220 !important;
+  font-family: var(--font-sans) !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(11, 18, 32, 0.85) !important;
+  color: #A7B4C7 !important;
+  font-family: var(--font-mono) !important;
+  font-size: 9px !important;
+  border-top: 1px solid #293B52;
+}
+.leaflet-control-attribution a {
+  color: #F8FAFC !important;
+}
+
+@keyframes aegis-critical-pulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+.aegis-pulse-ring {
+  transform-origin: center;
+  animation: aegis-critical-pulse 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+@keyframes aegis-ticker {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+.aegis-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: aegis-ticker 48s linear infinite;
+}
+.aegis-ticker-wrap:hover .aegis-ticker-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .aegis-pulse-ring,
+  .aegis-ticker-track {
+    animation: none !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.55);
+}
