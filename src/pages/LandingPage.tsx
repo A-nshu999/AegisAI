@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Activity,
@@ -9,14 +9,15 @@ import {
   Menu,
   Navigation,
   RefreshCw,
-  ShieldCheck,
   X,
 } from 'lucide-react';
 import { DISASTER_CATEGORY_LIST } from '@/config/disasterStyles';
 import { useAegis } from '@/context/AegisContext';
+import { AegisLogo } from '@/components/brand/AegisLogo';
 import { HeroDisasterCarousel } from '@/components/landing/HeroDisasterCarousel';
 import { IndiaCoverageVisual } from '@/components/landing/IndiaCoverageVisual';
 import { TopographicBackdrop } from '@/components/landing/TopographicBackdrop';
+import { AegisFooter } from '@/components/landing/AegisFooter';
 
 interface CapabilityFeature {
   number: string;
@@ -170,10 +171,27 @@ const STORY_SUPPORTING_ITEMS = [
   },
 ];
 
+const SCROLL_HIDE_THRESHOLD = 64;
+const SCROLL_DELTA_IGNORE = 6;
+const MOBILE_REVEAL_DELTA = -12;
+const TOP_EDGE_ZONE_PX = 28;
+const HIDE_DELAY_MS = 600;
+
 export const LandingPage: React.FC = () => {
   const { events, connectors } = useAegis();
   const navigate = useNavigate();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [navVisible, setNavVisible] = useState(true);
+
+  const headerRef = useRef<HTMLElement>(null);
+  const hideTimerRef = useRef<number | null>(null);
+  const lastScrollYRef = useRef(0);
+  const scrollRafRef = useRef<number | null>(null);
+  const navHoveredRef = useRef(false);
+  const edgeHoveredRef = useRef(false);
+  const focusInsideRef = useRef(false);
+  const mobileOpenRef = useRef(false);
+  const isCoarsePointerRef = useRef(false);
 
   const liveEventsCount = useMemo(
     () => events.filter((e) => e.dataClass === 'LIVE').length,
@@ -184,67 +202,227 @@ export const LandingPage: React.FC = () => {
     [connectors]
   );
 
+  const clearHideTimer = useCallback(() => {
+    if (hideTimerRef.current !== null) {
+      window.clearTimeout(hideTimerRef.current);
+      hideTimerRef.current = null;
+    }
+  }, []);
+
+  const canAutoHideNow = useCallback(() => {
+    if (typeof window === 'undefined') return false;
+    return (
+      window.scrollY > SCROLL_HIDE_THRESHOLD &&
+      !navHoveredRef.current &&
+      !edgeHoveredRef.current &&
+      !focusInsideRef.current &&
+      !mobileOpenRef.current
+    );
+  }, []);
+
+  const revealNavbar = useCallback(() => {
+    clearHideTimer();
+    setNavVisible(true);
+  }, [clearHideTimer]);
+
+  const scheduleDelayedHide = useCallback(() => {
+    if (!canAutoHideNow()) return;
+    if (hideTimerRef.current !== null) return;
+    hideTimerRef.current = window.setTimeout(() => {
+      hideTimerRef.current = null;
+      if (canAutoHideNow()) {
+        setNavVisible(false);
+      }
+    }, HIDE_DELAY_MS);
+  }, [canAutoHideNow]);
+
+  useEffect(() => {
+    mobileOpenRef.current = mobileNavOpen;
+    if (mobileNavOpen) {
+      revealNavbar();
+    } else if (canAutoHideNow()) {
+      scheduleDelayedHide();
+    }
+  }, [mobileNavOpen, revealNavbar, scheduleDelayedHide, canAutoHideNow]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    lastScrollYRef.current = window.scrollY;
+
+    const coarseMq = window.matchMedia?.('(hover: none), (pointer: coarse)');
+    if (coarseMq) {
+      isCoarsePointerRef.current = coarseMq.matches;
+    }
+    const onMqChange = (e: MediaQueryListEvent) => {
+      isCoarsePointerRef.current = e.matches;
+    };
+    coarseMq?.addEventListener('change', onMqChange);
+
+    const handleScrollFrame = () => {
+      scrollRafRef.current = null;
+      const currentY = window.scrollY;
+      const delta = currentY - lastScrollYRef.current;
+
+      if (currentY <= SCROLL_HIDE_THRESHOLD) {
+        lastScrollYRef.current = currentY;
+        revealNavbar();
+        return;
+      }
+
+      if (Math.abs(delta) < SCROLL_DELTA_IGNORE) {
+        return;
+      }
+
+      lastScrollYRef.current = currentY;
+
+      const touchLikeViewport = isCoarsePointerRef.current || window.innerWidth < 1024;
+      if (touchLikeViewport && delta <= MOBILE_REVEAL_DELTA) {
+        revealNavbar();
+        return;
+      }
+
+      if (delta > 0 && canAutoHideNow()) {
+        clearHideTimer();
+        setNavVisible(false);
+      }
+    };
+
+    const onScroll = () => {
+      if (scrollRafRef.current === null) {
+        scrollRafRef.current = window.requestAnimationFrame(handleScrollFrame);
+      }
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      const inTopEdge = e.clientY <= TOP_EDGE_ZONE_PX;
+      if (inTopEdge) {
+        edgeHoveredRef.current = true;
+        revealNavbar();
+      } else if (edgeHoveredRef.current) {
+        edgeHoveredRef.current = false;
+        if (canAutoHideNow()) {
+          scheduleDelayedHide();
+        }
+      }
+    };
+
+    const onTouchStart = () => {
+      isCoarsePointerRef.current = true;
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('touchstart', onTouchStart);
+      coarseMq?.removeEventListener('change', onMqChange);
+      if (scrollRafRef.current !== null) {
+        window.cancelAnimationFrame(scrollRafRef.current);
+      }
+      clearHideTimer();
+    };
+  }, [clearHideTimer, revealNavbar, scheduleDelayedHide, canAutoHideNow]);
+
   return (
     <div className="relative min-h-screen bg-[#F6F8FB] text-[#17243A] antialiased">
       <TopographicBackdrop />
 
-      {/* Glass Top Navigation Bar (Glassmorphism reserved exclusively for Nav & Hero Caption) */}
-      <header className="sticky top-0 z-[1500] px-4 pt-3 sm:px-6">
+      {/* Top Navigation Bar (Auto-hides on scroll down, reveals on top-edge hover or upward touch scroll) */}
+      <header
+        ref={headerRef}
+        onMouseEnter={() => {
+          navHoveredRef.current = true;
+          revealNavbar();
+        }}
+        onMouseLeave={() => {
+          navHoveredRef.current = false;
+          scheduleDelayedHide();
+        }}
+        onFocusCapture={() => {
+          focusInsideRef.current = true;
+          revealNavbar();
+        }}
+        onBlurCapture={() => {
+          window.requestAnimationFrame(() => {
+            const stillFocused = Boolean(
+              headerRef.current && headerRef.current.contains(document.activeElement)
+            );
+            focusInsideRef.current = stillFocused;
+            if (!stillFocused) {
+              scheduleDelayedHide();
+            }
+          });
+        }}
+        style={{ transform: navVisible ? 'translateY(0)' : 'translateY(-110%)' }}
+        className={`fixed left-0 right-0 top-0 z-[1500] px-4 pt-3 will-change-transform transition-transform duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:px-6 ${
+          navVisible ? 'pointer-events-auto' : 'pointer-events-none'
+        }`}
+      >
         <nav
           aria-label="Public Navigation"
-          className="glass-light mx-auto flex h-14 max-w-7xl items-center justify-between rounded-2xl px-4 sm:px-6"
+          className="glass-light mx-auto flex h-16 max-w-[1380px] items-center justify-between gap-2 xl:gap-5 rounded-2xl px-3.5 sm:px-5"
         >
-          <Link to="/" className="flex items-center gap-2.5 focus:outline-none">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#17243A] text-white">
-              <ShieldCheck className="h-4.5 w-4.5 text-[#38BDF8]" />
-            </div>
-            <div className="leading-tight">
+          <Link to="/" className="flex shrink-0 items-center gap-2.5 focus:outline-none">
+            <AegisLogo size={34} tone="light" className="shrink-0" />
+            <div className="leading-tight whitespace-nowrap">
               <span className="font-display text-[17px] font-bold tracking-tight text-[#17243A]">
                 AEGIS<span className="text-[#1769AA]">AI</span>
               </span>
-              <span className="hidden sm:block text-[10px] font-medium tracking-wide text-[#52647A]">
+              <span className="hidden xl:block text-[10px] font-medium tracking-wide text-[#52647A]">
                 Disaster Intelligence Across India
               </span>
             </div>
           </Link>
 
-          <div className="hidden lg:flex items-center gap-7 text-[13px] font-medium text-[#52647A]">
-            <a href="#home" className="text-[#17243A] hover:text-[#1769AA] transition-colors">
+          <div className="hidden lg:flex items-center gap-3.5 xl:gap-6 text-[12px] xl:text-[13px] font-medium text-[#52647A]">
+            <a href="#home" className="whitespace-nowrap font-semibold text-[#17243A] hover:text-[#1769AA] transition-colors">
               Overview
             </a>
-            <a href="#india-scope" className="hover:text-[#1769AA] transition-colors">
+            <a href="#india-scope" className="whitespace-nowrap hover:text-[#1769AA] transition-colors">
               India Scope
             </a>
-            <a href="#capabilities" className="hover:text-[#1769AA] transition-colors">
+            <a href="#capabilities" className="whitespace-nowrap hover:text-[#1769AA] transition-colors">
               Capabilities
             </a>
-            <a href="#workflow" className="hover:text-[#1769AA] transition-colors">
+            <a href="#workflow" className="whitespace-nowrap hover:text-[#1769AA] transition-colors">
               How It Works
             </a>
-            <a href="#story" className="hover:text-[#1769AA] transition-colors">
+            <a href="#story" className="whitespace-nowrap hover:text-[#1769AA] transition-colors">
               Field Story
             </a>
           </div>
 
-          <div className="hidden md:flex items-center gap-2.5">
+          <div className="hidden md:flex shrink-0 items-center gap-1.5 xl:gap-2">
+            <button
+              type="button"
+              onClick={() => navigate('/auth')}
+              className="whitespace-nowrap rounded-lg px-2.5 py-2 text-[12px] font-semibold text-[#52647A] transition-colors hover:bg-[#F1F5F9] hover:text-[#17243A]"
+            >
+              Sign In
+            </button>
+            <span className="h-4 w-px bg-[#E2E8F0]" aria-hidden="true" />
             <button
               type="button"
               onClick={() => navigate('/citizen')}
-              className="rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-[12px] font-semibold text-[#17243A] transition-colors hover:border-[#0F9D91] hover:text-[#0F9D91]"
+              className="whitespace-nowrap rounded-xl border border-[#CBD5E1] bg-white px-2.5 xl:px-3.5 py-1.5 xl:py-2 text-[12px] font-semibold text-[#17243A] transition-colors hover:border-[#0F9D91] hover:text-[#0F9D91]"
             >
               Citizen Portal
             </button>
             <button
               type="button"
               onClick={() => navigate('/explore')}
-              className="rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-[12px] font-semibold text-[#17243A] transition-colors hover:border-[#1769AA] hover:text-[#1769AA]"
+              className="whitespace-nowrap rounded-xl border border-[#CBD5E1] bg-white px-2.5 xl:px-3.5 py-1.5 xl:py-2 text-[12px] font-semibold text-[#17243A] transition-colors hover:border-[#1769AA] hover:text-[#1769AA]"
             >
               Disaster Map
             </button>
             <button
               type="button"
               onClick={() => navigate('/command')}
-              className="rounded-xl bg-[#1769AA] px-4 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#13548A]"
+              className="whitespace-nowrap rounded-xl bg-[#1769AA] px-3 xl:px-4 py-1.5 xl:py-2 text-[12px] font-semibold text-white shadow-[0_4px_12px_rgba(23,105,170,0.2)] transition-colors hover:bg-[#13548A]"
             >
               Authority Portal
             </button>
@@ -262,7 +440,14 @@ export const LandingPage: React.FC = () => {
         </nav>
 
         {mobileNavOpen && (
-          <div className="glass-light mx-auto mt-2 max-w-7xl rounded-2xl p-4 space-y-2 md:hidden">
+          <div className="glass-light mx-auto mt-2 max-w-[1380px] rounded-2xl p-4 space-y-2 md:hidden">
+            <a
+              href="#home"
+              onClick={() => setMobileNavOpen(false)}
+              className="block rounded-lg px-2 py-1.5 text-[13px] font-semibold text-[#17243A]"
+            >
+              Overview
+            </a>
             <a
               href="#india-scope"
               onClick={() => setMobileNavOpen(false)}
@@ -313,6 +498,13 @@ export const LandingPage: React.FC = () => {
               >
                 Citizen Portal
               </button>
+              <button
+                type="button"
+                onClick={() => navigate('/auth')}
+                className="rounded-xl border border-[#CBD5E1] bg-white py-2.5 text-[13px] font-semibold text-[#17243A]"
+              >
+                Sign In / Accounts
+              </button>
             </div>
           </div>
         )}
@@ -320,11 +512,11 @@ export const LandingPage: React.FC = () => {
 
       <main className="relative z-10">
         {/* HERO SECTION */}
-        <section id="home" className="mx-auto max-w-[1380px] px-4 pb-16 pt-8 sm:px-6 lg:pb-24 lg:pt-12">
+        <section id="home" className="mx-auto max-w-[1380px] px-4 pb-16 pt-[108px] sm:px-6 lg:pb-24 lg:pt-[124px]">
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
             {/* LEFT COLUMN — BRAND MESSAGE */}
             <div className="lg:col-span-5 space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#17243A]">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-white/95 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#17243A] backdrop-blur-sm">
                 <span className="h-2 w-2 rounded-full bg-[#0F9D91]" />
                 <span>PAN-INDIA DISASTER INTELLIGENCE PLATFORM</span>
               </div>
@@ -359,7 +551,7 @@ export const LandingPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate('/command')}
-                  className="rounded-xl border border-[#CBD5E1] bg-white px-5 py-3.5 text-[14px] font-semibold text-[#17243A] transition-colors hover:border-[#1769AA] hover:text-[#1769AA]"
+                  className="rounded-xl border border-[#CBD5E1] bg-white/95 px-5 py-3.5 text-[14px] font-semibold text-[#17243A] transition-colors hover:border-[#1769AA] hover:text-[#1769AA]"
                 >
                   Authority Portal
                 </button>
@@ -367,13 +559,13 @@ export const LandingPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate('/citizen')}
-                  className="rounded-xl border border-[#0F9D91]/40 bg-white px-4 py-3.5 text-[14px] font-semibold text-[#0F9D91] transition-colors hover:bg-[#F0FDFA]"
+                  className="rounded-xl border border-[#0F9D91]/40 bg-white/95 px-4 py-3.5 text-[14px] font-semibold text-[#0F9D91] transition-colors hover:bg-[#F0FDFA]"
                 >
                   Citizen Portal
                 </button>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#E2E8F0] pt-4 text-[12px] text-[#52647A]">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#CBD5E1]/70 pt-4 text-[12px] text-[#52647A]">
                 <span>
                   <strong className="font-semibold text-[#17243A]">28 States &amp; 8 UTs</strong>{' '}
                   supported
@@ -397,8 +589,8 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
-        {/* SECTION A — INDIA-WIDE COVERAGE */}
-        <section id="india-scope" className="border-y border-[#E2E8F0] bg-white py-16 lg:py-20">
+        {/* SECTION A — INDIA-WIDE COVERAGE (Soft translucent white to let topographic backdrop blend through) */}
+        <section id="india-scope" className="border-y border-[#E2E8F0] bg-white/82 py-16 backdrop-blur-[2px] lg:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
               <div className="lg:col-span-7 space-y-8">
@@ -418,7 +610,7 @@ export const LandingPage: React.FC = () => {
 
                 {/* Restrained Numerical Typography Metrics */}
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                  <div className="rounded-2xl border border-[#E2E8F0] bg-[#F6F8FB] p-5">
+                  <div className="rounded-2xl border border-[#E2E8F0] bg-[#F6F8FB]/90 p-5">
                     <div className="font-display text-[34px] font-bold leading-none text-[#17243A]">
                       28
                     </div>
@@ -426,7 +618,7 @@ export const LandingPage: React.FC = () => {
                     <div className="mt-1 text-[11px] text-[#52647A]">Full district indexing</div>
                   </div>
 
-                  <div className="rounded-2xl border border-[#E2E8F0] bg-[#F6F8FB] p-5">
+                  <div className="rounded-2xl border border-[#E2E8F0] bg-[#F6F8FB]/90 p-5">
                     <div className="font-display text-[34px] font-bold leading-none text-[#17243A]">
                       08
                     </div>
@@ -436,7 +628,7 @@ export const LandingPage: React.FC = () => {
                     <div className="mt-1 text-[11px] text-[#52647A]">Mainland &amp; islands</div>
                   </div>
 
-                  <div className="rounded-2xl border border-[#E2E8F0] bg-[#F6F8FB] p-5">
+                  <div className="rounded-2xl border border-[#E2E8F0] bg-[#F6F8FB]/90 p-5">
                     <div className="font-display text-[34px] font-bold leading-none text-[#1769AA]">
                       {DISASTER_CATEGORY_LIST.length}
                     </div>
@@ -446,7 +638,7 @@ export const LandingPage: React.FC = () => {
                     <div className="mt-1 text-[11px] text-[#52647A]">Hydro, geo &amp; climate</div>
                   </div>
 
-                  <div className="rounded-2xl border border-[#E2E8F0] bg-[#F6F8FB] p-5">
+                  <div className="rounded-2xl border border-[#E2E8F0] bg-[#F6F8FB]/90 p-5">
                     <div className="font-display text-[34px] font-bold leading-none text-[#0F9D91]">
                       {liveConnectorsCount}/{connectors.length}
                     </div>
@@ -465,7 +657,7 @@ export const LandingPage: React.FC = () => {
                     {DISASTER_CATEGORY_LIST.map((cat) => (
                       <span
                         key={cat.id}
-                        className="inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F6F8FB] px-3 py-1 text-[12px] font-medium text-[#17243A]"
+                        className="inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F6F8FB]/90 px-3 py-1 text-[12px] font-medium text-[#17243A]"
                       >
                         <span
                           className="h-2 w-2 rounded-full"
@@ -490,7 +682,7 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
-        {/* SECTION B — PLATFORM CAPABILITIES (Varied Editorial Spreads) */}
+        {/* SECTION B — PLATFORM CAPABILITIES */}
         <section id="capabilities" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-24">
           <div className="max-w-2xl">
             <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1769AA]">
@@ -511,7 +703,7 @@ export const LandingPage: React.FC = () => {
               return (
                 <article
                   key={feat.number}
-                  className="group grid grid-cols-1 items-center overflow-hidden rounded-[22px] border border-[#E2E8F0] bg-white shadow-[0_10px_30px_rgba(23,36,58,0.05)] transition-colors hover:border-[#1769AA]/60 lg:grid-cols-12"
+                  className="group grid grid-cols-1 items-center overflow-hidden rounded-[22px] border border-[#E2E8F0] bg-white/95 shadow-[0_10px_30px_rgba(23,36,58,0.05)] backdrop-blur-sm transition-colors hover:border-[#1769AA]/60 lg:grid-cols-12"
                 >
                   <div
                     className={`relative aspect-[16/10] w-full overflow-hidden bg-[#17243A] lg:col-span-6 lg:h-full ${
@@ -578,7 +770,7 @@ export const LandingPage: React.FC = () => {
         </section>
 
         {/* SECTION C — HOW AEGISAI WORKS (5-Step Process) */}
-        <section id="workflow" className="border-y border-[#E2E8F0] bg-white py-16 lg:py-20">
+        <section id="workflow" className="border-y border-[#E2E8F0] bg-white/82 py-16 backdrop-blur-[2px] lg:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <div className="max-w-2xl">
               <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0F9D91]">
@@ -594,7 +786,6 @@ export const LandingPage: React.FC = () => {
             </div>
 
             <div className="relative mt-10">
-              {/* Thin Horizontal Connector Line on Desktop */}
               <div
                 aria-hidden="true"
                 className="absolute left-8 right-8 top-8 hidden h-px bg-[#CBD5E1] lg:block"
@@ -606,9 +797,8 @@ export const LandingPage: React.FC = () => {
                   return (
                     <li
                       key={stage.key}
-                      className="relative flex items-start gap-4 rounded-2xl border border-[#E2E8F0] bg-[#F6F8FB] p-5 transition-colors hover:border-[#1769AA] lg:block"
+                      className="relative flex items-start gap-4 rounded-2xl border border-[#E2E8F0] bg-[#F6F8FB]/90 p-5 transition-colors hover:border-[#1769AA] lg:block"
                     >
-                      {/* Mobile Vertical Connector Line */}
                       {idx < WORKFLOW_STAGES.length - 1 && (
                         <span
                           aria-hidden="true"
@@ -641,7 +831,7 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
-        {/* SECTION D — DISASTER RESPONSE VISUAL STORY (Asymmetric Editorial Gallery) */}
+        {/* SECTION D — DISASTER RESPONSE VISUAL STORY */}
         <section id="story" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-24">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
@@ -660,7 +850,7 @@ export const LandingPage: React.FC = () => {
 
           <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-12">
             {/* Prominent Featured Left Photo */}
-            <figure className="flex flex-col overflow-hidden rounded-[22px] border border-[#E2E8F0] bg-white shadow-[0_12px_32px_rgba(23,36,58,0.06)] lg:col-span-6">
+            <figure className="flex flex-col overflow-hidden rounded-[22px] border border-[#E2E8F0] bg-white/95 shadow-[0_12px_32px_rgba(23,36,58,0.06)] backdrop-blur-sm lg:col-span-6">
               <div className="aspect-[16/11] w-full overflow-hidden bg-[#17243A] lg:flex-1">
                 <img
                   src="/assets/disaster-response/ndrf-flood-bihar.jpg"
@@ -686,12 +876,12 @@ export const LandingPage: React.FC = () => {
               </figcaption>
             </figure>
 
-            {/* Right Asymmetric Staggered Supporting 2x2 Mosaic */}
+            {/* Right Asymmetric 2x2 Mosaic */}
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:col-span-6">
               {STORY_SUPPORTING_ITEMS.map((item) => (
                 <figure
                   key={item.id}
-                  className="flex flex-col overflow-hidden rounded-[18px] border border-[#E2E8F0] bg-white shadow-[0_8px_24px_rgba(23,36,58,0.05)]"
+                  className="flex flex-col overflow-hidden rounded-[18px] border border-[#E2E8F0] bg-white/95 shadow-[0_8px_24px_rgba(23,36,58,0.05)] backdrop-blur-sm"
                 >
                   <div className="aspect-[16/10] w-full overflow-hidden bg-[#17243A]">
                     <img
@@ -718,7 +908,7 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
-        {/* SECTION E — FINAL CALL TO ACTION (Solid Dark-Blue, Zero Gradients) */}
+        {/* SECTION E — FINAL CALL TO ACTION */}
         <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
           <div className="rounded-[24px] border border-[#293B52] bg-[#17243A] px-6 py-12 text-center text-white shadow-[0_20px_50px_rgba(23,36,58,0.18)] sm:px-12 sm:py-16">
             <span className="inline-block rounded-full border border-white/15 bg-[#20324A] px-3.5 py-1 font-mono-tabular text-[11px] font-semibold uppercase tracking-[0.12em] text-[#2DD4BF]">
@@ -752,74 +942,8 @@ export const LandingPage: React.FC = () => {
         </section>
       </main>
 
-      {/* INSTITUTIONAL FOOTER */}
-      <footer className="relative z-10 border-t border-[#E2E8F0] bg-white py-12 text-[13px] text-[#52647A]">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:grid-cols-2 lg:grid-cols-4 sm:px-6">
-          <div>
-            <div className="font-display text-[17px] font-bold text-[#17243A]">AEGISAI</div>
-            <p className="mt-2 text-[12px] leading-relaxed">
-              Autonomous Multi-Agent Disaster Intelligence and Response System supporting hazard
-              awareness, coordination, and assessment across India&apos;s 28 States and 8 Union
-              Territories.
-            </p>
-          </div>
-          <div>
-            <div className="font-semibold text-[#17243A]">Platform Modules</div>
-            <ul className="mt-2.5 space-y-2 text-[12px]">
-              <li>
-                <Link to="/explore" className="hover:text-[#1769AA]">
-                  Public Disaster Explorer
-                </Link>
-              </li>
-              <li>
-                <Link to="/citizen" className="hover:text-[#0F9D91]">
-                  Citizen Safety &amp; SOS Portal
-                </Link>
-              </li>
-              <li>
-                <Link to="/command" className="hover:text-[#1769AA]">
-                  Authority Command Center
-                </Link>
-              </li>
-              <li>
-                <Link to="/simulation" className="hover:text-[#1769AA]">
-                  Multi-Agent Simulation
-                </Link>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <div className="font-semibold text-[#17243A]">Sources &amp; Attributions</div>
-            <ul className="mt-2.5 space-y-2 text-[12px]">
-              <li>USGS Earthquake Hazards &amp; NASA FIRMS</li>
-              <li>Copernicus Data Space Sentinel-2 &amp; Open-Meteo</li>
-              <li>OSRM Road Routing &amp; NDMA / IMD Guidance</li>
-              <li>
-                Archival imagery via Wikimedia Commons (GODL-India, CC BY-SA) &amp; NASA Earth
-                Observatory
-              </li>
-            </ul>
-          </div>
-          <div>
-            <div className="font-semibold text-[#17243A]">Emergency Disclaimer</div>
-            <p className="mt-2.5 text-[12px] leading-relaxed">
-              AegisAI is an academic and technical decision-support prototype and does not replace
-              official government warnings or ERSS dispatch. In an emergency in India, dial{' '}
-              <strong className="text-[#DC2626]">112</strong> or{' '}
-              <strong className="text-[#DC2626]">1078</strong>.
-            </p>
-            <div className="mt-3 text-[11px]">
-              <Link to="/system" className="font-medium text-[#1769AA] hover:underline">
-                System Health &amp; Verification Suite →
-              </Link>
-            </div>
-          </div>
-        </div>
-        <div className="mx-auto mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] px-4 pt-5 text-[11px] sm:px-6 max-w-7xl">
-          <span>© {new Date().getFullYear()} AegisAI — National Disaster Intelligence Prototype.</span>
-          <span>Editorial photographs represent illustrative scenarios, not live incidents.</span>
-        </div>
-      </footer>
+      {/* NORTHWIND-INSPIRED DARK TOPOGRAPHIC FOOTER */}
+      <AegisFooter />
     </div>
   );
 };

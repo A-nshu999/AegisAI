@@ -27,25 +27,25 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[2200] flex items-center justify-center bg-[#0B1220]/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[2200] flex items-center justify-center bg-[#172B3D]/40 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
     >
-      <div className="glass-dark w-full max-w-md rounded-xl p-5 text-[#F8FAFC]">
+      <div className="w-full max-w-md rounded-[14px] border border-[#D5E0E8] bg-white p-5 text-[#172B3D] shadow-[0_20px_50px_rgba(23,43,61,0.18)]">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div
               className={cn(
-                'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border',
+                'flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border',
                 destructive
-                  ? 'border-[#EF4444]/40 bg-[#EF4444]/15 text-[#EF4444]'
-                  : 'border-[#38BDF8]/40 bg-[#38BDF8]/15 text-[#38BDF8]'
+                  ? 'border-[#F1C6C8] bg-[#FCEBEC] text-[#D45C61]'
+                  : 'border-[#168A96]/25 bg-[#E8F3F4] text-[#168A96]'
               )}
             >
               <AlertTriangle className="h-4.5 w-4.5" />
             </div>
-            <h3 id="confirm-dialog-title" className="font-display text-[16px] font-semibold">
+            <h3 id="confirm-dialog-title" className="font-display text-[15px] font-semibold text-[#172B3D]">
               {title}
             </h3>
           </div>
@@ -53,13 +53,13 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             type="button"
             onClick={onCancel}
             aria-label="Close confirmation dialog"
-            className="rounded-lg p-1 text-[#A7B4C7] hover:bg-[#20324A] hover:text-[#F8FAFC]"
+            className="rounded-[6px] p-1 text-[#8293A3] hover:bg-[#EAF0F5] hover:text-[#172B3D]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <p className="mt-3 text-[13px] leading-relaxed text-[#A7B4C7]">{description}</p>
+        <p className="mt-3 text-[13px] leading-relaxed text-[#63778A]">{description}</p>
 
         <div className="mt-5 flex items-center justify-end gap-2.5">
           <button
@@ -73,10 +73,10 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             type="button"
             onClick={onConfirm}
             className={cn(
-              'rounded-lg px-4 py-2 text-[12px] font-semibold transition-colors',
+              'rounded-[8px] px-4 py-2 text-[12px] font-semibold transition-colors',
               destructive
-                ? 'bg-[#DC2626] text-white hover:bg-[#B91C1C]'
-                : 'bg-[#38BDF8] text-[#0B1220] hover:bg-[#7DD3FC]'
+                ? 'bg-[#D45C61] text-white hover:bg-[#BF4D52]'
+                : 'bg-[#168A96] text-white hover:bg-[#117681]'
             )}
           >
             {confirmLabel}

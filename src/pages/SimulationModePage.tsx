@@ -93,16 +93,17 @@ export const SimulationModePage: React.FC = () => {
   }, [scenario, stageIndex]);
 
   return (
-    <div className="mx-auto flex max-w-[1600px] flex-col gap-4 p-5 sm:p-6">
+    <div className="mx-auto flex max-w-[1600px] flex-col gap-5 bg-[#F1F5F8] p-5 text-[#172B3D] sm:p-6">
       {/* Persistent Simulation Warning */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#F59E0B]/50 bg-[#F59E0B]/12 px-4 py-2.5 text-[12px] font-semibold text-[#FBBF24]">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[#EED6AA] bg-[#FBF3E5] px-4 py-2.5 text-[12px] font-semibold text-[#172B3D]">
         <span>
-          DEMO MODE — SIMULATION :: Synthetic multi-agent scenario harness. Outputs are NOT live operational telemetry.
+          <strong className="text-[#D69A3B]">DEMO MODE — SIMULATION ::</strong> Synthetic multi-agent scenario harness. Outputs are NOT live operational telemetry.
         </span>
         <DataClassBadge dataClass="SIMULATION" />
       </div>
 
       <AuthorityPageHeader
+        eyebrow="SCENARIO HARNESS"
         title="Multi-Agent Simulation Workspace"
         subtitle="9-stage synthetic workflow across India disaster scenarios"
         regionCode={scenario.regionCode}
@@ -116,7 +117,7 @@ export const SimulationModePage: React.FC = () => {
                 setScenarioId(e.target.value);
                 handleReset();
               }}
-              className="h-9 rounded-lg border border-[#293B52] bg-[#17243A] px-3 text-[12px] text-[#F8FAFC]"
+              className="h-9 rounded-[8px] border border-[#D5E0E8] bg-white px-3 text-[12px] text-[#172B3D] focus:border-[#168A96] focus:outline-none"
             >
               {INDIA_SIMULATION_SCENARIOS.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -138,7 +139,7 @@ export const SimulationModePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setRunning(false)}
-                className="aegis-btn-secondary flex h-9 items-center gap-1.5 px-3.5 text-[12px] text-[#FBBF24]"
+                className="aegis-btn-secondary flex h-9 items-center gap-1.5 px-3.5 text-[12px] text-[#D69A3B]"
               >
                 <Pause className="h-3.5 w-3.5" />
                 <span>Pause</span>
@@ -161,18 +162,18 @@ export const SimulationModePage: React.FC = () => {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* LEFT */}
         <AuthoritySurface className="flex flex-col p-4 space-y-3 lg:col-span-3">
-          <PanelHeader title="Scenario Parameters" className="px-0 pt-0 pb-2" />
+          <PanelHeader title="Scenario Parameters" accentColor="#7771B9" className="px-0 pt-0 pb-2" />
           <div className="flex items-center justify-between">
             <RegionCodeChip code={scenario.regionCode} name={scenario.district} />
             <SeverityTag severity={scenario.severity} compact />
           </div>
-          <h2 className="font-display text-[16px] font-semibold text-[#F8FAFC]">{scenario.name}</h2>
-          <p className="text-[12px] text-[#A7B4C7]">{scenario.summary}</p>
-          <div className="rounded-xl border border-[#293B52] bg-[#111C2E] p-3 text-[11px] space-y-1.5">
-            <div className="text-[#7C8BA1]">Input Conditions</div>
-            <div className="font-mono-tabular text-[#F8FAFC]">{scenario.triggerMetrics}</div>
-            <div className="pt-1 text-[#7C8BA1]">Hazard Classification</div>
-            <div className="font-mono-tabular uppercase text-[#38BDF8]">{scenario.category}</div>
+          <h2 className="font-display text-[16px] font-semibold text-[#172B3D]">{scenario.name}</h2>
+          <p className="text-[12px] text-[#63778A]">{scenario.summary}</p>
+          <div className="rounded-[10px] border border-[#D5E0E8] bg-[#F1F5F8] p-3 text-[11px] space-y-1.5">
+            <div className="text-[#8293A3]">Input Conditions</div>
+            <div className="font-mono-tabular font-medium text-[#172B3D]">{scenario.triggerMetrics}</div>
+            <div className="pt-1 text-[#8293A3]">Hazard Classification</div>
+            <div className="font-mono-tabular font-semibold uppercase text-[#168A96]">{scenario.category}</div>
           </div>
         </AuthoritySurface>
 
@@ -191,27 +192,28 @@ export const SimulationModePage: React.FC = () => {
         <AuthoritySurface className="flex h-[420px] flex-col overflow-hidden lg:col-span-4">
           <PanelHeader
             title="Simulated Agent Outputs"
+            accentColor="#7771B9"
             rightSlot={<DataClassBadge dataClass="SIMULATION" />}
           />
           <div className="flex-1 overflow-y-auto p-4 space-y-3 text-[12px]">
             <div className="grid grid-cols-2 gap-2.5">
-              <div className="rounded-xl border border-[#293B52] bg-[#111C2E] p-3">
-                <div className="text-[11px] text-[#7C8BA1]">Risk Update</div>
-                <div className="font-display text-[18px] font-bold text-[#F97316]">
+              <div className="rounded-[10px] border border-[#D5E0E8] bg-[#F1F5F8] p-3">
+                <div className="text-[11px] text-[#8293A3]">Risk Update</div>
+                <div className="font-mono-tabular text-[18px] font-bold text-[#D69A3B]">
                   {stageIndex >= 3 ? `${scenario.simulatedRiskScore}/100` : 'Pending'}
                 </div>
               </div>
-              <div className="rounded-xl border border-[#293B52] bg-[#111C2E] p-3">
-                <div className="text-[11px] text-[#7C8BA1]">Generated SOS</div>
-                <div className="font-display text-[18px] font-bold text-[#EF4444]">
+              <div className="rounded-[10px] border border-[#D5E0E8] bg-[#F1F5F8] p-3">
+                <div className="text-[11px] text-[#8293A3]">Generated SOS</div>
+                <div className="font-mono-tabular text-[18px] font-bold text-[#D45C61]">
                   {stageIndex >= 5 ? scenario.simulatedSosCount : 'Pending'}
                 </div>
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#293B52] bg-[#111C2E] p-3">
-              <div className="text-[11px] text-[#7C8BA1]">Resource &amp; Route Recommendation</div>
-              <div className="mt-1 text-[#F8FAFC]">
+            <div className="rounded-[10px] border border-[#D5E0E8] bg-[#F1F5F8] p-3">
+              <div className="text-[11px] text-[#8293A3]">Resource &amp; Route Recommendation</div>
+              <div className="mt-1 text-[#172B3D]">
                 {stageIndex >= 7
                   ? `Candidate evacuation & rescue corridors staged for ${scenario.district} (${scenario.regionCode}) [SIMULATION].`
                   : 'Run simulation past Stage 07–08 to generate logistics & routing outputs.'}
@@ -221,15 +223,15 @@ export const SimulationModePage: React.FC = () => {
             <div className="space-y-1.5">
               <div className="aegis-label">Step Log ({logs.length})</div>
               {logs.length === 0 ? (
-                <div className="text-[12px] text-[#7C8BA1]">Click Start to run the 9-stage pipeline.</div>
+                <div className="text-[12px] text-[#8293A3]">Click Start to run the 9-stage pipeline.</div>
               ) : (
                 logs.map((l, i) => (
-                  <div key={i} className="rounded-lg border border-[#293B52] bg-[#111C2E] p-2.5 font-mono-tabular text-[10px]">
-                    <div className="flex justify-between text-[#38BDF8]">
+                  <div key={i} className="rounded-[8px] border border-[#D5E0E8] bg-[#F1F5F8] p-2.5 font-mono-tabular text-[10px]">
+                    <div className="flex justify-between font-semibold text-[#7771B9]">
                       <span>{l.stage}</span>
-                      <span className="text-[#7C8BA1]">{l.ts}</span>
+                      <span className="text-[#8293A3]">{l.ts}</span>
                     </div>
-                    <div className="mt-0.5 text-[#A7B4C7]">{l.msg}</div>
+                    <div className="mt-0.5 text-[#63778A]">{l.msg}</div>
                   </div>
                 ))
               )}
@@ -243,6 +245,7 @@ export const SimulationModePage: React.FC = () => {
         <PanelHeader
           title="Simulation Execution Timeline"
           count={`${Math.max(0, stageIndex + 1)}/9`}
+          accentColor="#7771B9"
           className="px-0 pt-0 pb-2.5 mb-3"
         />
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-9">
@@ -253,23 +256,23 @@ export const SimulationModePage: React.FC = () => {
               <div
                 key={st.id}
                 className={cn(
-                  'rounded-lg border p-2.5 text-center transition-colors',
-                  active && 'border-[#38BDF8] bg-[#38BDF8]/15',
-                  completed && 'border-[#22C55E]/50 bg-[#22C55E]/10',
-                  !active && !completed && 'border-[#293B52] bg-[#111C2E]'
+                  'rounded-[8px] border p-2.5 text-center transition-colors',
+                  active && 'border-[#7771B9] bg-[#F0EFF9]',
+                  completed && 'border-[#BCE2D3] bg-[#E8F4EF]',
+                  !active && !completed && 'border-[#D5E0E8] bg-[#F1F5F8]'
                 )}
               >
-                <div className="font-mono-tabular text-[10px] text-[#7C8BA1]">0{idx + 1}</div>
-                <div className="mt-0.5 font-display text-[11px] font-semibold text-[#F8FAFC]">
+                <div className="font-mono-tabular text-[10px] text-[#8293A3]">0{idx + 1}</div>
+                <div className="mt-0.5 font-display text-[11px] font-semibold text-[#172B3D]">
                   {st.label}
                 </div>
-                <div className="mt-1 font-mono-tabular text-[9px]">
+                <div className="mt-1 font-mono-tabular text-[9px] font-semibold">
                   {active ? (
-                    <span className="text-[#38BDF8]">RUNNING</span>
+                    <span className="text-[#7771B9]">RUNNING</span>
                   ) : completed ? (
-                    <span className="text-[#22C55E]">DONE</span>
+                    <span className="text-[#329779]">DONE</span>
                   ) : (
-                    <span className="text-[#7C8BA1]">QUEUED</span>
+                    <span className="text-[#8293A3]">QUEUED</span>
                   )}
                 </div>
               </div>

@@ -5,6 +5,14 @@ import { ROUTE_STYLES } from '@/config/routeStyles';
 import { runFunctionalTestSuite } from '@/services/functionalTests';
 import { validateAndNormalizeIncident, validateCoordinates } from '@/services/preprocessing';
 import { queryRagAssistant } from '@/services/ragKnowledgeBase';
+import { evaluatePasswordStrength } from '@/services/authApi';
+import {
+  AuthService,
+  hashPassword,
+  verifyPassword,
+  signSessionToken,
+  verifySessionToken,
+} from '../../server/auth';
 
 describe('AegisAI India-Wide Configuration', () => {
   it('covers all 28 States and 8 Union Territories with All India default', () => {
@@ -74,5 +82,131 @@ describe('Preprocessing, Validation & Report Functional Tests (TC-01..TC-12)', (
     );
     expect(res.declinedUnverifiedContact).toBe(true);
     expect(res.structuredSummary).toContain('112');
+  });
+});
+
+describe('Authentication, Password Hashing, OTP Recovery & Authority RBAC', () => {
+  it('evaluates password strength accurately on the frontend helper', () => {
+    expect(evaluatePasswordStrength('').score).toBe(0);
+    expect(evaluatePasswordStrength('weak').score).toBe(1);
+    expect(evaluatePasswordStrength('Strong123').score).toBeGreaterThanOrEqual(3);
+    expect(evaluatePasswordStrength('Aegis!Secure2026').score).toBe(4);
+  });
+
+  it('hashes passwords with unique per-user salts and signs tamper-proof session tokens', () => {
+    const h1 = hashPassword('Rescue@2026');
+    const h2 = hashPassword('Rescue@2026');
+    expect(h1).not.toBe(h2);
+    expect(verifyPassword('Rescue@2026', h1)).toBe(true);
+    expect(verifyPassword('WrongPass1!', h1)).toBe(false);
+
+    const secret = 'unit-test-session-secret-0123456789abcdef';
+    const token = signSessionToken(
+      {
+        sub: 'u-1',
+        email: 'ops@ndma.gov.in',
+        role: 'AUTHORITY',
+        status: 'ACTIVE',
+        iat: Math.floor(Date.now() / 1000),
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      },
+      secret
+    );
+    expect(verifySessionToken(token, secret)?.role).toBe('AUTHORITY');
+    // Tampering payload invalidates signature
+    const tampered = `${token.slice(0, -4)}AAAA`;
+    expect(verifySessionToken(tampered, secret)).toBeNull();
+  });
+
+  it('enforces Citizen registration, duplicate rejection, and Authority route blocking', () => {
+    const auth = new AuthService({ storeFilePath: null });
+    const signup = auth.signupCitizen({
+      fullName: 'Meera Nair',
+      email: 'meera.nair@example.in',
+      password: 'Citizen@2026',
+      phone: '+91 9811122233',
+      stateLocation: 'Kerala (State)',
+      termsAccepted: true,
+    });
+    expect(signup.ok).toBe(true);
+    if (signup.ok) {
+      expect(signup.user.role).toBe('CITIZEN');
+      expect(signup.user.status).toBe('ACTIVE');
+    }
+
+    const dup = auth.signupCitizen({
+      fullName: 'Meera Clone',
+      email: 'meera.nair@example.in',
+      password: 'Citizen@2026',
+      termsAccepted: true,
+    });
+    expect(dup.ok).toBe(false);
+
+    // Citizen cannot authenticate against Authority Command Center
+    const authLogin = auth.loginAuthority({
+      email: 'meera.nair@example.in',
+      password: 'Citizen@2026',
+    });
+    expect(authLogin.ok).toBe(false);
+    if (!authLogin.ok) {
+      expect(authLogin.code).toBe('ROLE_FORBIDDEN');
+    }
+  });
+
+  it('supports direct Authority signup, immediate active Authority login, and OTP password reset', () => {
+    const dispatchedCodes: { email: string; code: string; purpose: string }[] = [];
+    const auth = new AuthService({
+      storeFilePath: null,
+      onOtpDispatch: (info) => dispatchedCodes.push(info),
+    });
+
+    const signup = auth.signupAuthority({
+      fullName: 'Rajesh Verma',
+      email: 'rajesh.verma@sdma.gov.in',
+      password: 'Officer@2026',
+      department: 'SDMA — State Disaster Management Authority',
+      employeeId: 'SDMA-HP-402',
+      stateJurisdiction: 'Himachal Pradesh',
+      termsAccepted: true,
+    });
+    expect(signup.ok).toBe(true);
+    if (!signup.ok) return;
+    expect(signup.user.role).toBe('AUTHORITY');
+    expect(signup.user.status).toBe('ACTIVE');
+
+    // Coordinator can immediately sign in via Authority portal
+    const allowed = auth.loginAuthority({
+      email: 'rajesh.verma@sdma.gov.in',
+      password: 'Officer@2026',
+    });
+    expect(allowed.ok).toBe(true);
+
+    // OTP password reset flow end-to-end (ignore the signup verification code dispatched at index 0)
+    const forgot = auth.issueOtpChallenge('rajesh.verma@sdma.gov.in', 'PASSWORD_RESET');
+    expect(forgot.ok).toBe(true);
+    const resetChallenge = dispatchedCodes.find((d) => d.purpose === 'PASSWORD_RESET');
+    expect(resetChallenge).toBeTruthy();
+    if (!resetChallenge) return;
+
+    const verified = auth.verifyOtpChallenge({
+      email: 'rajesh.verma@sdma.gov.in',
+      code: resetChallenge.code,
+      purpose: 'PASSWORD_RESET',
+    });
+    expect(verified.ok).toBe(true);
+    if (!verified.ok || !verified.resetToken) return;
+
+    const reset = auth.completePasswordReset({
+      email: 'rajesh.verma@sdma.gov.in',
+      resetToken: verified.resetToken,
+      newPassword: 'OfficerUpdated@2026',
+    });
+    expect(reset.ok).toBe(true);
+
+    const postResetLogin = auth.loginAuthority({
+      email: 'rajesh.verma@sdma.gov.in',
+      password: 'OfficerUpdated@2026',
+    });
+    expect(postResetLogin.ok).toBe(true);
   });
 });

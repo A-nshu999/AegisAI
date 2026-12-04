@@ -220,7 +220,7 @@ export const HeroDisasterCarousel: React.FC = () => {
           </button>
         </div>
 
-        {/* Slim Floating Translucent Caption Bar (keeps >78% of image visible) */}
+        {/* Slim Floating Translucent Caption Bar */}
         <div className="absolute inset-x-3 bottom-3 z-20 rounded-[14px] border border-white/20 bg-[#17243A]/82 px-3.5 py-2.5 text-white backdrop-blur-md">
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <div className="flex flex-wrap items-center gap-2 min-w-0">

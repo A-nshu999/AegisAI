@@ -106,20 +106,23 @@ export const DamageAssessmentPage: React.FC = () => {
       {isPostDisaster && (
         <rect x="140" y="230" width="240" height="90" rx="18" fill="#7C2D12" opacity="0.72" />
       )}
-      <text x="18" y="28" fill="#A7B4C7" fontFamily="IBM Plex Mono" fontSize="13">
+      <text x="18" y="28" fill="#E4EBF1" fontFamily="IBM Plex Mono" fontSize="13">
         {isPostDisaster ? 'POST-EVENT / ANALYSIS LAYER' : 'PRE-EVENT BASELINE'} · {selected.regionCode}
       </text>
     </svg>
   );
 
   return (
-    <div className="flex flex-col gap-4 p-4 sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#293B52] pb-3">
+    <div className="flex flex-col gap-5 bg-[#F1F5F8] p-4 text-[#172B3D] sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D5E0E8] pb-4">
         <div>
-          <h1 className="font-display text-[22px] font-bold tracking-tight text-[#F8FAFC]">
+          <div className="font-mono-tabular text-[11px] font-semibold uppercase tracking-[0.1em] text-[#168A96]">
+            IMAGERY &amp; STRUCTURAL ANALYSIS
+          </div>
+          <h1 className="font-display text-[22px] font-semibold tracking-tight text-[#172B3D]">
             Satellite &amp; Aerial Damage Assessment
           </h1>
-          <p className="text-[13px] text-[#A7B4C7]">
+          <p className="text-[12.5px] text-[#63778A]">
             Before/After comparison slider &amp; Copernicus Sentinel-2 L2A imagery · Separates AI-assisted findings from verified field assessments
           </p>
         </div>
@@ -129,7 +132,7 @@ export const DamageAssessmentPage: React.FC = () => {
             aria-label="Copernicus Sentinel-2 visualization mode"
             value={satMode}
             onChange={(e) => setSatMode(e.target.value as 'TRUE_COLOR' | 'NDWI_FLOOD')}
-            className="h-9 rounded-lg border border-[#293B52] bg-[#17243A] px-2.5 text-[12px] text-[#F8FAFC]"
+            className="h-9 rounded-[8px] border border-[#D5E0E8] bg-white px-2.5 text-[12px] text-[#172B3D] focus:border-[#168A96] focus:outline-none"
           >
             <option value="TRUE_COLOR">Sentinel-2 True Color</option>
             <option value="NDWI_FLOOD">Sentinel-2 NDWI Water/Flood</option>
@@ -163,7 +166,7 @@ export const DamageAssessmentPage: React.FC = () => {
       </div>
 
       {satError && (
-        <div className="rounded-lg border border-[#EF4444]/50 bg-[#EF4444]/12 px-3 py-2 font-mono-tabular text-[12px] text-[#F87171]">
+        <div className="rounded-[10px] border border-[#F1C6C8] bg-[#FCEBEC] px-3.5 py-2.5 font-mono-tabular text-[12px] font-medium text-[#D45C61]">
           COPERNICUS ERROR: {satError}
         </div>
       )}
@@ -174,13 +177,14 @@ export const DamageAssessmentPage: React.FC = () => {
         <InstrumentPanel className="overflow-hidden p-0">
           <PanelHeader
             title={`Before / After Imagery Viewport · ${selected.id}`}
+            accentColor="#7771B9"
             rightSlot={
               <div className="flex items-center gap-2">
                 <DataClassBadge dataClass={selected.dataClass} />
               </div>
             }
           />
-          <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0B1220]">
+          <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#263B4A]">
             {/* Base (Before / Clean) Layer */}
             {selected.imageUrl.startsWith('synthetic://') ? (
               renderBaseSvg(false)
@@ -217,9 +221,9 @@ export const DamageAssessmentPage: React.FC = () => {
                       width: `${det.bbox[2]}%`,
                       height: `${det.bbox[3]}%`,
                     }}
-                    className="pointer-events-none absolute border-2 border-[#EF4444] bg-[#EF4444]/15"
+                    className="pointer-events-none absolute border-2 border-[#D45C61] bg-[#D45C61]/15"
                   >
-                    <div className="inline-block bg-[#DC2626] px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold text-white">
+                    <div className="inline-block bg-[#D45C61] px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold text-white">
                       {det.label} ({Math.round(det.confidence * 100)}%)
                     </div>
                   </div>
@@ -229,13 +233,13 @@ export const DamageAssessmentPage: React.FC = () => {
             {/* Slider Divider Line */}
             <div
               style={{ left: `${compareSlider}%` }}
-              className="pointer-events-none absolute bottom-0 top-0 w-0.5 bg-[#38BDF8]"
+              className="pointer-events-none absolute bottom-0 top-0 w-0.5 bg-[#168A96]"
             />
           </div>
 
-          <div className="flex items-center justify-between gap-4 border-t border-[#293B52] bg-[#111C2E] px-4 py-2.5">
-            <div className="flex items-center gap-2 text-[11px] font-medium text-[#A7B4C7]">
-              <SlidersHorizontal className="h-3.5 w-3.5 text-[#38BDF8]" />
+          <div className="flex items-center justify-between gap-4 border-t border-[#E4EBF1] bg-[#EAF0F5]/65 px-4 py-2.5">
+            <div className="flex items-center gap-2 text-[11px] font-semibold text-[#63778A]">
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[#168A96]" />
               <span>Before / After Comparison</span>
             </div>
             <input
@@ -245,23 +249,23 @@ export const DamageAssessmentPage: React.FC = () => {
               max={100}
               value={compareSlider}
               onChange={(e) => setCompareSlider(Number(e.target.value))}
-              className="w-48 accent-[#38BDF8]"
+              className="w-48 accent-[#168A96]"
             />
-            <span className="font-mono-tabular text-[11px] text-[#38BDF8]">{compareSlider}%</span>
+            <span className="font-mono-tabular text-[11px] font-semibold text-[#168A96]">{compareSlider}%</span>
           </div>
         </InstrumentPanel>
 
         {/* RIGHT: Metadata, Classification, Progress & History */}
         <div className="flex flex-col gap-4">
           <InstrumentPanel className="p-4 space-y-3 text-[12px]">
-            <PanelHeader title="Analysis & Verification" className="px-0 pt-0 pb-2" />
+            <PanelHeader title="Analysis & Verification" accentColor="#7771B9" className="px-0 pt-0 pb-2" />
 
             <div
               className={cn(
-                'rounded-lg border px-3 py-2 font-mono-tabular text-[11px] font-semibold',
+                'rounded-[8px] border px-3 py-2 font-mono-tabular text-[11px] font-semibold',
                 selected.verificationStatus === 'VERIFIED_FIELD_ASSESSMENT'
-                  ? 'border-[#2DD4BF]/50 bg-[#2DD4BF]/12 text-[#2DD4BF]'
-                  : 'border-[#F59E0B]/50 bg-[#F59E0B]/12 text-[#FBBF24]'
+                  ? 'border-[#BCE2D3] bg-[#E8F4EF] text-[#329779]'
+                  : 'border-[#EED6AA] bg-[#FBF3E5] text-[#D69A3B]'
               )}
             >
               {selected.verificationStatus === 'VERIFIED_FIELD_ASSESSMENT'
@@ -269,31 +273,31 @@ export const DamageAssessmentPage: React.FC = () => {
                 : 'AI-ASSISTED FINDING — Pending ground verification'}
             </div>
 
-            <div className="rounded-lg border border-[#293B52] bg-[#111C2E] p-3 font-mono-tabular text-[11px] space-y-1.5">
+            <div className="rounded-[10px] border border-[#D5E0E8] bg-[#F1F5F8] p-3 font-mono-tabular text-[11px] space-y-1.5">
               <div className="flex justify-between">
-                <span className="text-[#A7B4C7]">Location</span>
+                <span className="text-[#8293A3]">Location</span>
                 <RegionCodeChip code={selected.regionCode} name={selected.locationName} />
               </div>
               <div className="flex justify-between">
-                <span className="text-[#A7B4C7]">Coordinates</span>
-                <span className="text-[#38BDF8]">{formatCoords(selected.lat, selected.lon)}</span>
+                <span className="text-[#8293A3]">Coordinates</span>
+                <span className="font-semibold text-[#3678B8]">{formatCoords(selected.lat, selected.lon)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#A7B4C7]">Acquisition</span>
-                <span className="text-[#F8FAFC]">{formatTimestampCompact(selected.capturedAt)}</span>
+                <span className="text-[#8293A3]">Acquisition</span>
+                <span className="text-[#172B3D]">{formatTimestampCompact(selected.capturedAt)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#A7B4C7]">Status</span>
-                <span className="text-[#2DD4BF]">{selected.aiStatus}</span>
+                <span className="text-[#8293A3]">Status</span>
+                <span className="font-semibold text-[#329779]">{selected.aiStatus}</span>
               </div>
-              <div className="pt-1 text-[#A7B4C7]">Source: {selected.imageSource}</div>
-              <div className="text-[#A7B4C7]">Pipeline: {selected.modelDescriptor}</div>
+              <div className="pt-1 text-[#63778A]">Source: {selected.imageSource}</div>
+              <div className="text-[#63778A]">Pipeline: {selected.modelDescriptor}</div>
             </div>
 
             <div>
               <div className="aegis-label mb-1.5">Detected Damage Regions ({selected.detections.length})</div>
               {selected.detections.length === 0 ? (
-                <div className="rounded-lg border border-[#293B52] bg-[#111C2E] p-2.5 text-[11px] text-[#A7B4C7]">
+                <div className="rounded-[8px] border border-[#D5E0E8] bg-[#F1F5F8] p-2.5 text-[11px] text-[#63778A]">
                   Raw satellite raster — no automated object detections applied without trained weights.
                 </div>
               ) : (
@@ -301,16 +305,16 @@ export const DamageAssessmentPage: React.FC = () => {
                   {selected.detections.map((d) => (
                     <div
                       key={d.id}
-                      className="flex items-center justify-between rounded-lg border border-[#293B52] bg-[#111C2E] px-3 py-2 text-[12px]"
+                      className="flex items-center justify-between rounded-[8px] border border-[#D5E0E8] bg-[#F1F5F8] px-3 py-2 text-[12px]"
                     >
                       <div>
-                        <span className="font-mono-tabular text-[#38BDF8] mr-2">{d.id}</span>
-                        <span className="font-medium text-[#F8FAFC]">{d.label}</span>
-                        <span className="ml-2 font-mono-tabular text-[10px] text-[#A7B4C7]">
+                        <span className="font-mono-tabular font-semibold text-[#7771B9] mr-2">{d.id}</span>
+                        <span className="font-semibold text-[#172B3D]">{d.label}</span>
+                        <span className="ml-2 font-mono-tabular text-[10px] text-[#63778A]">
                           {d.damageCategory}
                         </span>
                       </div>
-                      <span className="font-mono-tabular font-semibold text-[#FBBF24]">
+                      <span className="font-mono-tabular font-semibold text-[#D69A3B]">
                         {(d.confidence * 100).toFixed(0)}%
                       </span>
                     </div>
@@ -319,20 +323,20 @@ export const DamageAssessmentPage: React.FC = () => {
               )}
             </div>
 
-            <p className="text-[12px] text-[#A7B4C7]">{selected.summaryNote}</p>
+            <p className="text-[12px] text-[#63778A]">{selected.summaryNote}</p>
 
             <button
               type="button"
               onClick={() => navigate('/reports')}
               className="aegis-btn-secondary flex w-full items-center justify-center gap-1.5 py-2 text-[12px]"
             >
-              <FileText className="h-3.5 w-3.5 text-[#38BDF8]" />
+              <FileText className="h-3.5 w-3.5 text-[#7771B9]" />
               <span>Compile Assessment Report</span>
             </button>
           </InstrumentPanel>
 
           <InstrumentPanel className="p-4">
-            <PanelHeader title="Assessment Archive" count={records.length} className="px-0 pt-0 pb-2 mb-2" />
+            <PanelHeader title="Assessment Archive" count={records.length} accentColor="#3678B8" className="px-0 pt-0 pb-2 mb-2" />
             <div className="space-y-1.5">
               {records.map((rec) => (
                 <button
@@ -340,14 +344,14 @@ export const DamageAssessmentPage: React.FC = () => {
                   type="button"
                   onClick={() => setSelectedId(rec.id)}
                   className={cn(
-                    'flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-[12px]',
+                    'flex w-full items-center justify-between rounded-[8px] border px-3 py-2 text-left text-[12px] transition-colors',
                     rec.id === selected.id
-                      ? 'border-[#38BDF8] bg-[#20324A]'
-                      : 'border-[#293B52] bg-[#111C2E] hover:bg-[#20324A]'
+                      ? 'border-[#168A96] bg-[#E8F3F4]'
+                      : 'border-[#D5E0E8] bg-[#F1F5F8] hover:bg-[#EAF0F5]'
                   )}
                 >
-                  <span className="truncate font-medium text-[#F8FAFC]">{rec.title}</span>
-                  <span className="ml-2 font-mono-tabular text-[11px] text-[#38BDF8]">{rec.regionCode}</span>
+                  <span className="truncate font-semibold text-[#172B3D]">{rec.title}</span>
+                  <span className="ml-2 font-mono-tabular text-[11px] font-semibold text-[#168A96]">{rec.regionCode}</span>
                 </button>
               ))}
             </div>

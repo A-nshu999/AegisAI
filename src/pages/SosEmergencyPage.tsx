@@ -121,8 +121,9 @@ export const SosEmergencyPage: React.FC = () => {
   const activeStageIdx = SOS_STAGES.findIndex((s) => s.id === activeStage);
 
   return (
-    <div className="mx-auto flex max-w-[1600px] flex-col gap-4 p-5 sm:p-6">
+    <div className="mx-auto flex max-w-[1600px] flex-col gap-5 bg-[#F1F5F8] p-5 text-[#172B3D] sm:p-6">
       <AuthorityPageHeader
+        eyebrow="EMERGENCY RESPONSE"
         title="SOS Priority Inbox & Triage"
         subtitle="Three-part dispatch workspace · Demonstration SOS queue (not connected to ERSS 112)"
         regionCode={region.code}
@@ -134,7 +135,7 @@ export const SosEmergencyPage: React.FC = () => {
               aria-label="Filter SOS status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as 'ALL' | SosRequest['status'])}
-              className="h-9 rounded-lg border border-[#293B52] bg-[#17243A] px-3 text-[12px] text-[#F8FAFC]"
+              className="h-9 rounded-[8px] border border-[#D5E0E8] bg-white px-3 text-[12px] text-[#172B3D] focus:border-[#168A96] focus:outline-none"
             >
               <option value="ALL">All Statuses ({sosRequests.length})</option>
               {SOS_STAGES.map((st) => (
@@ -149,7 +150,7 @@ export const SosEmergencyPage: React.FC = () => {
                 setSubmitReceipt(null);
                 setSosModalOpen(true);
               }}
-              className="flex items-center gap-1.5 rounded-lg bg-[#EF4444] px-3.5 py-2 text-[12px] font-semibold text-white hover:bg-[#DC2626]"
+              className="aegis-btn-danger flex items-center gap-1.5 px-3.5 py-2 text-[12px]"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Log Prototype SOS</span>
@@ -162,8 +163,8 @@ export const SosEmergencyPage: React.FC = () => {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* LEFT: Compact Priority SOS List */}
         <AuthoritySurface className="flex h-[580px] flex-col overflow-hidden lg:col-span-3">
-          <PanelHeader title="Priority Queue" count={sortedSos.length} />
-          <div className="flex-1 divide-y divide-[#293B52] overflow-y-auto">
+          <PanelHeader title="Priority Queue" count={sortedSos.length} accentColor="#D45C61" />
+          <div className="flex-1 divide-y divide-[#E4EBF1] overflow-y-auto">
             {sortedSos.map((sos) => {
               const selected = activeSos?.id === sos.id;
               return (
@@ -172,29 +173,38 @@ export const SosEmergencyPage: React.FC = () => {
                   type="button"
                   onClick={() => setSelectedSosId(sos.id)}
                   className={cn(
-                    'w-full p-3.5 text-left transition-colors hover:bg-[#20324A]/60',
-                    sos.severity === 'CRITICAL' && 'border-l-[3px] border-l-[#EF4444]',
-                    selected && 'bg-[#20324A]'
+                    'w-full p-3.5 text-left transition-colors hover:bg-[#F1F5F8]',
+                    sos.severity === 'CRITICAL' && 'border-l-[3px] border-l-[#D45C61]',
+                    selected && 'bg-[#EAF0F5]'
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono-tabular text-[11px] font-semibold text-[#38BDF8]">
+                    <span className="font-mono-tabular text-[11px] font-semibold text-[#168A96]">
                       {sos.id}
                     </span>
                     <SeverityTag severity={sos.severity} compact />
                   </div>
-                  <div className="mt-1 truncate text-[13px] font-semibold text-[#F8FAFC]">
+                  <div className="mt-1 truncate text-[13px] font-semibold text-[#172B3D]">
                     {sos.locationName}
                   </div>
-                  <div className="mt-1 flex items-center justify-between text-[11px] text-[#A7B4C7]">
+                  <div className="mt-1 flex items-center justify-between text-[11px] text-[#63778A]">
                     <span>
                       {sos.regionCode} · {sos.peopleCount ?? '?'} pax
                     </span>
-                    <span className="font-mono-tabular text-[10px] text-[#2DD4BF]">
+                    <span
+                      className={cn(
+                        'font-mono-tabular text-[10px] font-semibold',
+                        normalizeSosStage(sos.status) === 'RESOLVED'
+                          ? 'text-[#329779]'
+                          : normalizeSosStage(sos.status) === 'NEW'
+                            ? 'text-[#D45C61]'
+                            : 'text-[#3678B8]'
+                      )}
+                    >
                       {normalizeSosStage(sos.status)}
                     </span>
                   </div>
-                  <div className="mt-1 flex items-center justify-between text-[10px] text-[#7C8BA1]">
+                  <div className="mt-1 flex items-center justify-between text-[10px] text-[#8293A3]">
                     <span>{sos.assignedTeamId || 'Unassigned'}</span>
                     <span>{formatTimestampCompact(sos.reportedAt)}</span>
                   </div>
@@ -208,10 +218,11 @@ export const SosEmergencyPage: React.FC = () => {
         <AuthoritySurface className="flex h-[580px] flex-col overflow-hidden lg:col-span-5">
           <PanelHeader
             title={activeSos ? `SOS Dossier · ${activeSos.id}` : 'SOS Dossier'}
+            accentColor="#D45C61"
             rightSlot={activeSos && <SeverityTag severity={activeSos.severity} />}
           />
           {!activeSos ? (
-            <div className="p-6 text-[13px] text-[#A7B4C7]">
+            <div className="p-6 text-[13px] text-[#63778A]">
               Select an SOS entry from the priority inbox.
             </div>
           ) : (
@@ -226,10 +237,12 @@ export const SosEmergencyPage: React.FC = () => {
                       <div
                         key={st.id}
                         className={cn(
-                          'rounded-lg border px-1.5 py-2 text-center font-mono-tabular text-[10px] font-semibold',
+                          'rounded-[8px] border px-1.5 py-2 text-center font-mono-tabular text-[10px] font-semibold',
                           reached
-                            ? 'border-[#38BDF8] bg-[#38BDF8]/15 text-[#38BDF8]'
-                            : 'border-[#293B52] bg-[#111C2E] text-[#7C8BA1]'
+                            ? st.id === 'RESOLVED'
+                              ? 'border-[#BCE2D3] bg-[#E8F4EF] text-[#329779]'
+                              : 'border-[#168A96]/35 bg-[#E8F3F4] text-[#168A96]'
+                            : 'border-[#D5E0E8] bg-[#EAF0F5] text-[#8293A3]'
                         )}
                       >
                         {st.label}
@@ -243,46 +256,46 @@ export const SosEmergencyPage: React.FC = () => {
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
                   <HazardGlyph category={activeSos.category} size={18} />
-                  <h2 className="font-display text-[17px] font-semibold text-[#F8FAFC]">
+                  <h2 className="font-display text-[17px] font-semibold text-[#172B3D]">
                     {activeSos.locationName}
                   </h2>
                 </div>
-                <p className="leading-relaxed text-[#A7B4C7]">{activeSos.description}</p>
+                <p className="leading-relaxed text-[#63778A]">{activeSos.description}</p>
               </div>
 
               {/* Metadata Grid */}
-              <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#293B52] bg-[#111C2E] p-3.5 text-[12px]">
+              <div className="grid grid-cols-2 gap-3 rounded-[12px] border border-[#D5E0E8] bg-[#F1F5F8] p-3.5 text-[12px]">
                 <div>
-                  <div className="text-[11px] text-[#7C8BA1]">Coordinates</div>
-                  <div className="font-mono-tabular text-[#38BDF8]">
+                  <div className="text-[11px] text-[#8293A3]">Coordinates</div>
+                  <div className="font-mono-tabular font-semibold text-[#3678B8]">
                     {formatCoords(activeSos.lat, activeSos.lon)}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] text-[#7C8BA1]">Reporter / Contact</div>
-                  <div className="font-medium text-[#F8FAFC]">
+                  <div className="text-[11px] text-[#8293A3]">Reporter / Contact</div>
+                  <div className="font-semibold text-[#172B3D]">
                     {isAuthority ? activeSos.callerLabel : 'Restricted (Authority Only)'}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] text-[#7C8BA1]">Affected Count</div>
-                  <div className="font-mono-tabular text-[#F8FAFC]">{activeSos.peopleCount ?? 'Unknown'} persons</div>
+                  <div className="text-[11px] text-[#8293A3]">Affected Count</div>
+                  <div className="font-mono-tabular font-medium text-[#172B3D]">{activeSos.peopleCount ?? 'Unknown'} persons</div>
                 </div>
                 <div>
-                  <div className="text-[11px] text-[#7C8BA1]">Assigned Unit</div>
-                  <div className="font-mono-tabular text-[#2DD4BF]">
+                  <div className="text-[11px] text-[#8293A3]">Assigned Unit</div>
+                  <div className="font-mono-tabular font-semibold text-[#329779]">
                     {activeSos.assignedTeamId || 'Unassigned'}
                   </div>
                 </div>
               </div>
 
               {/* Prototype Non-Delivery Notice */}
-              <div className="rounded-lg border border-[#F59E0B]/40 bg-[#F59E0B]/10 p-3 text-[12px] text-[#FBBF24]">
+              <div className="rounded-[10px] border border-[#EED6AA] bg-[#FBF3E5] p-3 text-[12px] text-[#172B3D]">
                 {activeSos.deliveryNotice}
               </div>
 
               {/* Authority Triage & Assignment Actions */}
-              <div className="rounded-xl border border-[#293B52] bg-[#111C2E] p-4 space-y-3">
+              <div className="rounded-[12px] border border-[#D5E0E8] bg-[#F1F5F8] p-4 space-y-3">
                 <div className="aegis-label">Triage &amp; Team Assignment</div>
                 {isAuthority ? (
                   <>
@@ -291,7 +304,7 @@ export const SosEmergencyPage: React.FC = () => {
                         aria-label="Select rescue team to assign"
                         value={selectedTeamId}
                         onChange={(e) => setSelectedTeamId(e.target.value)}
-                        className="h-9 flex-1 rounded-lg border border-[#293B52] bg-[#0B1220] px-2.5 text-[12px] text-[#F8FAFC]"
+                        className="h-9 flex-1 rounded-[8px] border border-[#D5E0E8] bg-white px-2.5 text-[12px] text-[#172B3D] focus:border-[#168A96] focus:outline-none"
                       >
                         {rescueTeams.map((t) => (
                           <option key={t.id} value={t.id}>
@@ -325,10 +338,12 @@ export const SosEmergencyPage: React.FC = () => {
                             setPendingAction({ id: activeSos.id, nextStatus: st.id })
                           }
                           className={cn(
-                            'rounded-lg border px-2.5 py-1.5 font-mono-tabular text-[11px]',
+                            'rounded-[8px] border px-2.5 py-1.5 font-mono-tabular text-[11px] font-semibold transition-colors',
                             activeStage === st.id
-                              ? 'border-[#2DD4BF]/50 bg-[#2DD4BF]/15 text-[#2DD4BF]'
-                              : 'border-[#293B52] bg-[#17243A] text-[#A7B4C7] hover:border-[#38BDF8] hover:text-[#F8FAFC]'
+                              ? st.id === 'RESOLVED'
+                                ? 'border-[#BCE2D3] bg-[#E8F4EF] text-[#329779]'
+                                : 'border-[#168A96] bg-[#168A96] text-white'
+                              : 'border-[#D5E0E8] bg-white text-[#63778A] hover:border-[#168A96] hover:text-[#172B3D]'
                           )}
                         >
                           {st.label}
@@ -337,7 +352,7 @@ export const SosEmergencyPage: React.FC = () => {
                     </div>
                   </>
                 ) : (
-                  <div className="flex items-center gap-2 text-[12px] text-[#F59E0B]">
+                  <div className="flex items-center gap-2 text-[12px] text-[#D69A3B]">
                     <ShieldAlert className="h-4 w-4 shrink-0" />
                     <span>Switch role to Authority in topbar to triage or assign teams.</span>
                   </div>
@@ -347,13 +362,13 @@ export const SosEmergencyPage: React.FC = () => {
               {/* Assignment History */}
               <div>
                 <div className="aegis-label mb-2">Assignment &amp; Triage Log</div>
-                <div className="space-y-2 border-l-2 border-[#293B52] pl-3">
+                <div className="space-y-2 border-l-2 border-[#D5E0E8] pl-3">
                   {activeSos.timeline.map((item, idx) => (
                     <div key={idx} className="text-[12px]">
-                      <div className="font-mono-tabular text-[10px] text-[#38BDF8]">
+                      <div className="font-mono-tabular text-[10px] font-semibold text-[#3678B8]">
                         {formatTimestampCompact(item.timestamp)}
                       </div>
-                      <div className="text-[#A7B4C7]">{item.note}</div>
+                      <div className="text-[#63778A]">{item.note}</div>
                     </div>
                   ))}
                 </div>
@@ -379,7 +394,7 @@ export const SosEmergencyPage: React.FC = () => {
           {activeSos && (
             <AuthoritySurface className="p-4 space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="font-display text-[13px] font-semibold text-[#F8FAFC]">
+                <span className="font-display text-[13px] font-semibold text-[#172B3D]">
                   Quick Response Actions
                 </span>
                 <RegionCodeChip code={activeSos.regionCode} />
@@ -408,32 +423,33 @@ export const SosEmergencyPage: React.FC = () => {
 
       {/* Prototype Citizen SOS Intake Modal */}
       {sosModalOpen && (
-        <div className="fixed inset-0 z-[1850] flex items-center justify-center bg-[#0B1220]/80 p-4 backdrop-blur-sm">
-          <div className="glass-authority w-full max-w-lg rounded-xl overflow-hidden">
+        <div className="fixed inset-0 z-[1850] flex items-center justify-center bg-[#172B3D]/40 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-lg rounded-[14px] border border-[#D5E0E8] bg-white shadow-[0_24px_56px_rgba(23,43,61,0.18)] overflow-hidden">
             <PanelHeader
               title="Log Prototype SOS Request"
+              accentColor="#D45C61"
               rightSlot={
                 <button
                   type="button"
                   onClick={() => setSosModalOpen(false)}
                   aria-label="Close SOS modal"
-                  className="text-[#A7B4C7] hover:text-[#F8FAFC]"
+                  className="rounded-[6px] p-1 text-[#8293A3] hover:bg-[#EAF0F5] hover:text-[#172B3D]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               }
             />
             <form onSubmit={handleCitizenSosSubmit} className="p-4 space-y-3 text-[12px]">
-              <div className="flex items-center justify-between gap-2 rounded-lg border border-[#293B52] bg-[#111C2E] p-2.5">
+              <div className="flex items-center justify-between gap-2 rounded-[8px] border border-[#D5E0E8] bg-[#F1F5F8] p-2.5">
                 <button
                   type="button"
                   onClick={requestBrowserLocation}
                   className="aegis-btn-secondary flex items-center gap-1.5 px-2.5 py-1 text-[11px]"
                 >
-                  <MapPin className="h-3.5 w-3.5 text-[#38BDF8]" />
+                  <MapPin className="h-3.5 w-3.5 text-[#168A96]" />
                   <span>Use My GPS</span>
                 </button>
-                {gpsStatus && <span className="font-mono-tabular text-[11px] text-[#2DD4BF]">{gpsStatus}</span>}
+                {gpsStatus && <span className="font-mono-tabular text-[11px] font-semibold text-[#329779]">{gpsStatus}</span>}
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -444,7 +460,7 @@ export const SosEmergencyPage: React.FC = () => {
                     required
                     value={callerLabel}
                     onChange={(e) => setCallerLabel(e.target.value)}
-                    className="mt-1 h-9 w-full rounded-lg border border-[#293B52] bg-[#0B1220] px-2.5 text-[#F8FAFC]"
+                    className="mt-1 h-9 w-full rounded-[8px] border border-[#D5E0E8] bg-white px-2.5 text-[#172B3D] focus:border-[#168A96] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -454,7 +470,7 @@ export const SosEmergencyPage: React.FC = () => {
                     min={1}
                     value={peopleCount}
                     onChange={(e) => setPeopleCount(e.target.value)}
-                    className="mt-1 h-9 w-full rounded-lg border border-[#293B52] bg-[#0B1220] px-2.5 font-mono-tabular text-[#F8FAFC]"
+                    className="mt-1 h-9 w-full rounded-[8px] border border-[#D5E0E8] bg-white px-2.5 font-mono-tabular text-[#172B3D] focus:border-[#168A96] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -462,7 +478,7 @@ export const SosEmergencyPage: React.FC = () => {
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value as DisasterCategory)}
-                    className="mt-1 h-9 w-full rounded-lg border border-[#293B52] bg-[#0B1220] px-2 text-[#F8FAFC]"
+                    className="mt-1 h-9 w-full rounded-[8px] border border-[#D5E0E8] bg-white px-2 text-[#172B3D] focus:border-[#168A96] focus:outline-none"
                   >
                     {DISASTER_CATEGORY_LIST.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -476,7 +492,7 @@ export const SosEmergencyPage: React.FC = () => {
                   <select
                     value={severity}
                     onChange={(e) => setSeverity(e.target.value as SeverityLevel)}
-                    className="mt-1 h-9 w-full rounded-lg border border-[#293B52] bg-[#0B1220] px-2 text-[#F8FAFC]"
+                    className="mt-1 h-9 w-full rounded-[8px] border border-[#D5E0E8] bg-white px-2 text-[#172B3D] focus:border-[#168A96] focus:outline-none"
                   >
                     <option value="CRITICAL">CRITICAL</option>
                     <option value="HIGH">HIGH</option>
@@ -490,7 +506,7 @@ export const SosEmergencyPage: React.FC = () => {
                     required
                     value={lat}
                     onChange={(e) => setLat(e.target.value)}
-                    className="mt-1 h-9 w-full rounded-lg border border-[#293B52] bg-[#0B1220] px-2.5 font-mono-tabular text-[#F8FAFC]"
+                    className="mt-1 h-9 w-full rounded-[8px] border border-[#D5E0E8] bg-white px-2.5 font-mono-tabular text-[#172B3D] focus:border-[#168A96] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -500,7 +516,7 @@ export const SosEmergencyPage: React.FC = () => {
                     required
                     value={lon}
                     onChange={(e) => setLon(e.target.value)}
-                    className="mt-1 h-9 w-full rounded-lg border border-[#293B52] bg-[#0B1220] px-2.5 font-mono-tabular text-[#F8FAFC]"
+                    className="mt-1 h-9 w-full rounded-[8px] border border-[#D5E0E8] bg-white px-2.5 font-mono-tabular text-[#172B3D] focus:border-[#168A96] focus:outline-none"
                   />
                 </div>
                 <div className="col-span-2">
@@ -510,7 +526,7 @@ export const SosEmergencyPage: React.FC = () => {
                     required
                     value={locationName}
                     onChange={(e) => setLocationName(e.target.value)}
-                    className="mt-1 h-9 w-full rounded-lg border border-[#293B52] bg-[#0B1220] px-2.5 text-[#F8FAFC]"
+                    className="mt-1 h-9 w-full rounded-[8px] border border-[#D5E0E8] bg-white px-2.5 text-[#172B3D] focus:border-[#168A96] focus:outline-none"
                   />
                 </div>
                 <div className="col-span-2">
@@ -520,13 +536,13 @@ export const SosEmergencyPage: React.FC = () => {
                     required
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-[#293B52] bg-[#0B1220] p-2.5 text-[#F8FAFC]"
+                    className="mt-1 w-full rounded-[8px] border border-[#D5E0E8] bg-white p-2.5 text-[#172B3D] focus:border-[#168A96] focus:outline-none"
                   />
                 </div>
               </div>
 
               {submitReceipt && (
-                <div className="rounded-lg border border-[#F59E0B]/40 bg-[#F59E0B]/10 p-2.5 text-[11px] text-[#FBBF24]">
+                <div className="rounded-[8px] border border-[#EED6AA] bg-[#FBF3E5] p-2.5 text-[11px] text-[#172B3D]">
                   {submitReceipt}
                 </div>
               )}

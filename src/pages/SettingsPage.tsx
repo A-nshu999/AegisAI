@@ -11,9 +11,10 @@ export const SettingsPage: React.FC = () => {
   const [savedBanner, setSavedBanner] = useState(false);
 
   return (
-    <div className="min-h-full bg-[#0B1220] p-4 text-[#F8FAFC] sm:p-6">
+    <div className="min-h-full bg-[#F1F5F8] p-4 text-[#172B3D] sm:p-6">
       <div className="mx-auto max-w-4xl space-y-5">
         <AuthorityPageHeader
+          eyebrow="WORKSPACE PREFERENCES"
           title="System Configuration & Access Control"
           subtitle="Role-based authority controls, ingestion thresholds & regional scope defaults"
           regionCode={region.code}
@@ -21,7 +22,7 @@ export const SettingsPage: React.FC = () => {
         />
 
         <AuthoritySurface className="p-5 space-y-4 text-[12px]">
-          <div className="border-b border-[#293B52] pb-2.5 font-display text-[14px] font-semibold text-[#F8FAFC]">
+          <div className="border-b border-[#E4EBF1] pb-2.5 font-display text-[14px] font-semibold text-[#172B3D]">
             Operational Role (TC-11 Access Guard)
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -29,18 +30,18 @@ export const SettingsPage: React.FC = () => {
               type="button"
               onClick={() => setUserRole('AUTHORITY_COORDINATOR')}
               className={cn(
-                'flex items-start gap-3 rounded-xl border p-4 text-left transition-colors',
+                'flex items-start gap-3 rounded-[12px] border p-4 text-left transition-colors',
                 userRole === 'AUTHORITY_COORDINATOR'
-                  ? 'border-[#38BDF8] bg-[#20324A]'
-                  : 'border-[#293B52] bg-[#111C2E] hover:border-[#38BDF8]/50'
+                  ? 'border-[#168A96] bg-[#E8F3F4]/60'
+                  : 'border-[#D5E0E8] bg-[#F1F5F8] hover:border-[#168A96]/60'
               )}
             >
-              <ShieldCheck className="h-5 w-5 shrink-0 text-[#38BDF8]" />
+              <ShieldCheck className="h-5 w-5 shrink-0 text-[#168A96]" />
               <div>
-                <div className="font-display text-[14px] font-semibold text-[#F8FAFC]">
+                <div className="font-display text-[14px] font-semibold text-[#172B3D]">
                   Authority Coordinator
                 </div>
-                <p className="mt-1 text-[12px] text-[#A7B4C7]">
+                <p className="mt-1 text-[12px] text-[#63778A]">
                   Permitted to verify incidents, transition SOS status, assign rescue teams, and inspect
                   unredacted reporter tags.
                 </p>
@@ -51,18 +52,18 @@ export const SettingsPage: React.FC = () => {
               type="button"
               onClick={() => setUserRole('CITIZEN')}
               className={cn(
-                'flex items-start gap-3 rounded-xl border p-4 text-left transition-colors',
+                'flex items-start gap-3 rounded-[12px] border p-4 text-left transition-colors',
                 userRole === 'CITIZEN'
-                  ? 'border-[#2DD4BF] bg-[#20324A]'
-                  : 'border-[#293B52] bg-[#111C2E] hover:border-[#2DD4BF]/50'
+                  ? 'border-[#329779] bg-[#E8F4EF]/70'
+                  : 'border-[#D5E0E8] bg-[#F1F5F8] hover:border-[#329779]/60'
               )}
             >
-              <User className="h-5 w-5 shrink-0 text-[#2DD4BF]" />
+              <User className="h-5 w-5 shrink-0 text-[#329779]" />
               <div>
-                <div className="font-display text-[14px] font-semibold text-[#F8FAFC]">
+                <div className="font-display text-[14px] font-semibold text-[#172B3D]">
                   Citizen Interface Mode
                 </div>
-                <p className="mt-1 text-[12px] text-[#A7B4C7]">
+                <p className="mt-1 text-[12px] text-[#63778A]">
                   View public alerts, compute evacuation routes, submit SOS/incident reports; authority
                   dispatch actions locked.
                 </p>
@@ -72,38 +73,38 @@ export const SettingsPage: React.FC = () => {
         </AuthoritySurface>
 
         <AuthoritySurface className="p-5 space-y-4 text-[12px]">
-          <div className="border-b border-[#293B52] pb-2.5 font-display text-[14px] font-semibold text-[#F8FAFC]">
+          <div className="border-b border-[#E4EBF1] pb-2.5 font-display text-[14px] font-semibold text-[#172B3D]">
             Telemetry Freshness &amp; Scope
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="text-[11px] font-medium text-[#A7B4C7]">
+              <label className="text-[11px] font-semibold text-[#63778A]">
                 Auto-Poll Interval (seconds)
               </label>
               <input
                 type="number"
                 value={refreshSeconds}
                 onChange={(e) => setRefreshSeconds(e.target.value)}
-                className="mt-1.5 h-9 w-full rounded-lg border border-[#293B52] bg-[#111C2E] px-3 font-mono-tabular text-[#F8FAFC] focus:border-[#38BDF8] focus:outline-none"
+                className="mt-1.5 h-9 w-full rounded-[8px] border border-[#D5E0E8] bg-white px-3 font-mono-tabular text-[#172B3D] focus:border-[#168A96] focus:outline-none"
               />
             </div>
             <div>
-              <label className="text-[11px] font-medium text-[#A7B4C7]">
+              <label className="text-[11px] font-semibold text-[#63778A]">
                 Stale-Data Flag Threshold (minutes)
               </label>
               <input
                 type="number"
                 value={staleThresholdMin}
                 onChange={(e) => setStaleThresholdMin(e.target.value)}
-                className="mt-1.5 h-9 w-full rounded-lg border border-[#293B52] bg-[#111C2E] px-3 font-mono-tabular text-[#F8FAFC] focus:border-[#38BDF8] focus:outline-none"
+                className="mt-1.5 h-9 w-full rounded-[8px] border border-[#D5E0E8] bg-white px-3 font-mono-tabular text-[#172B3D] focus:border-[#168A96] focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#293B52] pt-3">
-            <div className="text-[12px] text-[#A7B4C7]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E4EBF1] pt-3">
+            <div className="text-[12px] text-[#63778A]">
               Current Scope:{' '}
-              <strong className="font-mono-tabular text-[#38BDF8]">
+              <strong className="font-mono-tabular text-[#168A96]">
                 {region.name} ({region.code})
               </strong>
             </div>
@@ -125,7 +126,7 @@ export const SettingsPage: React.FC = () => {
             </div>
           </div>
           {savedBanner && (
-            <div className="font-mono-tabular text-[12px] text-[#22C55E]">
+            <div className="font-mono-tabular text-[12px] font-semibold text-[#329779]">
               Preferences applied in browser session. API credentials remain isolated from frontend bundle.
             </div>
           )}

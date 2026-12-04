@@ -149,8 +149,9 @@ export const IncidentManagementPage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto flex max-w-[1600px] flex-col gap-4 p-5 sm:p-6">
+    <div className="mx-auto flex max-w-[1600px] flex-col gap-5 bg-[#F1F5F8] p-5 text-[#172B3D] sm:p-6">
       <AuthorityPageHeader
+        eyebrow="OPERATIONS WORKFLOW"
         title="Incident Management & Workflow Board"
         subtitle="Table & Kanban lifecycle view with linked SOS, resources, and coordinate validation"
         regionCode={region.code}
@@ -158,13 +159,13 @@ export const IncidentManagementPage: React.FC = () => {
         badges={<DataClassBadge dataClass="DEMO" />}
         actions={
           <>
-            <div className="flex overflow-hidden rounded-lg border border-[#293B52] bg-[#111C2E]">
+            <div className="flex overflow-hidden rounded-[8px] border border-[#D5E0E8] bg-[#EAF0F5] p-0.5">
               <button
                 type="button"
                 onClick={() => setViewMode('TABLE')}
                 className={cn(
-                  'inline-flex items-center gap-1.5 px-3 py-2 text-[12px] font-semibold',
-                  viewMode === 'TABLE' ? 'bg-[#20324A] text-[#38BDF8]' : 'text-[#A7B4C7]'
+                  'inline-flex items-center gap-1.5 rounded-[6px] px-3 py-1.5 text-[12px] font-semibold transition-colors',
+                  viewMode === 'TABLE' ? 'bg-[#168A96] text-white' : 'text-[#63778A] hover:text-[#172B3D]'
                 )}
               >
                 <Table2 className="h-3.5 w-3.5" />
@@ -174,8 +175,8 @@ export const IncidentManagementPage: React.FC = () => {
                 type="button"
                 onClick={() => setViewMode('BOARD')}
                 className={cn(
-                  'inline-flex items-center gap-1.5 border-l border-[#293B52] px-3 py-2 text-[12px] font-semibold',
-                  viewMode === 'BOARD' ? 'bg-[#20324A] text-[#38BDF8]' : 'text-[#A7B4C7]'
+                  'inline-flex items-center gap-1.5 rounded-[6px] px-3 py-1.5 text-[12px] font-semibold transition-colors',
+                  viewMode === 'BOARD' ? 'bg-[#168A96] text-white' : 'text-[#63778A] hover:text-[#172B3D]'
                 )}
               >
                 <Columns3 className="h-3.5 w-3.5" />
@@ -210,7 +211,7 @@ export const IncidentManagementPage: React.FC = () => {
               setPage(1);
             }}
             placeholder="Search incident ID, title, or location..."
-            className="h-9 w-64 rounded-lg border border-[#293B52] bg-[#17243A] px-3 text-[12px] text-[#F8FAFC] placeholder-[#7C8BA1]"
+            className="h-9 w-64 rounded-[8px] border border-[#D5E0E8] bg-white px-3 text-[12px] text-[#172B3D] placeholder-[#8293A3] focus:border-[#168A96] focus:outline-none"
           />
           <select
             aria-label="Filter incident status"
@@ -219,7 +220,7 @@ export const IncidentManagementPage: React.FC = () => {
               setStatusFilter(e.target.value as 'ALL' | IncidentStatus);
               setPage(1);
             }}
-            className="h-9 rounded-lg border border-[#293B52] bg-[#17243A] px-3 text-[12px] text-[#F8FAFC]"
+            className="h-9 rounded-[8px] border border-[#D5E0E8] bg-white px-3 text-[12px] text-[#172B3D] focus:border-[#168A96] focus:outline-none"
           >
             <option value="ALL">All Stages</option>
             {WORKFLOW_STEPS.map((st) => (
@@ -241,7 +242,7 @@ export const IncidentManagementPage: React.FC = () => {
           }}
           className="aegis-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-[12px]"
         >
-          <ArrowUpDown className="h-3.5 w-3.5" />
+          <ArrowUpDown className="h-3.5 w-3.5 text-[#168A96]" />
           <span>Sort: {sortBy === 'reportedAt' ? 'Time' : 'Severity'}</span>
         </button>
       </div>
@@ -252,8 +253,8 @@ export const IncidentManagementPage: React.FC = () => {
         <AuthoritySurface className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-[13px]">
-              <thead className="border-b border-[#293B52] bg-[#111C2E]">
-                <tr className="aegis-label text-[11px]">
+              <thead className="border-b border-[#D5E0E8] bg-[#EAF0F5]">
+                <tr className="font-mono-tabular text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#172B3D]">
                   <th className="px-4 py-3">Incident ID</th>
                   <th className="px-3 py-3">Title &amp; Location</th>
                   <th className="px-3 py-3">Category</th>
@@ -264,7 +265,7 @@ export const IncidentManagementPage: React.FC = () => {
                         setSortBy('severity');
                         setSortAsc((v) => !v);
                       }}
-                      className="inline-flex items-center gap-1 hover:text-[#38BDF8]"
+                      className="inline-flex items-center gap-1 hover:text-[#168A96]"
                     >
                       Severity <ArrowUpDown className="h-3 w-3" />
                     </button>
@@ -274,24 +275,24 @@ export const IncidentManagementPage: React.FC = () => {
                   <th className="px-4 py-3 text-right">Created</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#293B52]">
+              <tbody className="divide-y divide-[#E4EBF1] bg-white">
                 {pagedIncidents.map((inc) => (
                   <tr
                     key={inc.id}
                     onClick={() => setDrawerIncidentId(inc.id)}
-                    className="cursor-pointer transition-colors hover:bg-[#20324A]/65"
+                    className="cursor-pointer transition-colors hover:bg-[#F1F5F8]"
                   >
-                    <td className="px-4 py-3 font-mono-tabular text-[12px] font-semibold text-[#38BDF8] whitespace-nowrap">
+                    <td className="px-4 py-3 font-mono-tabular text-[12px] font-semibold text-[#168A96] whitespace-nowrap">
                       {inc.id}
                     </td>
                     <td className="px-3 py-3 max-w-[320px]">
-                      <div className="truncate font-medium text-[#F8FAFC]">{inc.title}</div>
-                      <div className="text-[11px] text-[#A7B4C7]">
+                      <div className="truncate font-semibold text-[#172B3D]">{inc.title}</div>
+                      <div className="text-[11px] text-[#63778A]">
                         {inc.regionCode} · {inc.locationName}
                       </div>
                     </td>
                     <td className="px-3 py-3 whitespace-nowrap">
-                      <span className="inline-flex items-center gap-1.5 text-[12px] text-[#F8FAFC]">
+                      <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#172B3D]">
                         <HazardGlyph category={inc.category} size={15} />
                         {DISASTER_STYLES[inc.category].shortLabel}
                       </span>
@@ -299,13 +300,13 @@ export const IncidentManagementPage: React.FC = () => {
                     <td className="px-3 py-3 whitespace-nowrap">
                       <SeverityTag severity={inc.severity} compact />
                     </td>
-                    <td className="px-3 py-3 font-mono-tabular text-[11px] text-[#2DD4BF]">
+                    <td className="px-3 py-3 font-mono-tabular text-[11px] font-semibold text-[#329779]">
                       {inc.assignedTeamId || 'Unassigned'}
                     </td>
-                    <td className="px-3 py-3 font-mono-tabular text-[11px] text-[#F8FAFC]">
+                    <td className="px-3 py-3 font-mono-tabular text-[11px] font-medium text-[#172B3D]">
                       {inc.status}
                     </td>
-                    <td className="px-4 py-3 text-right font-mono-tabular text-[11px] text-[#A7B4C7] whitespace-nowrap">
+                    <td className="px-4 py-3 text-right font-mono-tabular text-[11px] text-[#8293A3] whitespace-nowrap">
                       {formatTimestampCompact(inc.reportedAt)}
                     </td>
                   </tr>
@@ -314,7 +315,7 @@ export const IncidentManagementPage: React.FC = () => {
             </table>
           </div>
 
-          <div className="flex items-center justify-between border-t border-[#293B52] bg-[#111C2E] px-4 py-2.5 text-[12px] text-[#A7B4C7]">
+          <div className="flex items-center justify-between border-t border-[#E4EBF1] bg-[#EAF0F5]/65 px-4 py-2.5 text-[12px] text-[#63778A]">
             <span>
               Showing {pagedIncidents.length} of {filteredIncidents.length} incidents
             </span>
@@ -323,18 +324,18 @@ export const IncidentManagementPage: React.FC = () => {
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => p - 1)}
-                className="aegis-btn-secondary px-2.5 py-1 text-[11px] disabled:opacity-40"
+                className="aegis-btn-secondary px-2.5 py-1 text-[11px]"
               >
                 Prev
               </button>
-              <span className="font-mono-tabular">
+              <span className="font-mono-tabular font-semibold text-[#172B3D]">
                 {page} / {totalPages}
               </span>
               <button
                 type="button"
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => p + 1)}
-                className="aegis-btn-secondary px-2.5 py-1 text-[11px] disabled:opacity-40"
+                className="aegis-btn-secondary px-2.5 py-1 text-[11px]"
               >
                 Next
               </button>
@@ -348,30 +349,30 @@ export const IncidentManagementPage: React.FC = () => {
             const colItems = filteredIncidents.filter((i) => i.status === stage);
             return (
               <AuthoritySurface key={stage} className="flex min-h-[420px] flex-col overflow-hidden">
-                <div className="flex items-center justify-between border-b border-[#293B52] bg-[#111C2E] px-3 py-2.5">
-                  <span className="font-mono-tabular text-[11px] font-semibold text-[#F8FAFC]">
+                <div className="flex items-center justify-between border-b border-[#E4EBF1] bg-[#EAF0F5] px-3 py-2.5">
+                  <span className="font-mono-tabular text-[11px] font-semibold text-[#172B3D]">
                     {stage.replace('_', ' ')}
                   </span>
-                  <span className="rounded bg-[#17243A] px-1.5 py-0.5 font-mono-tabular text-[10px] text-[#38BDF8]">
+                  <span className="rounded-[6px] border border-[#D5E0E8] bg-white px-1.5 py-0.5 font-mono-tabular text-[10px] font-semibold text-[#168A96]">
                     {colItems.length}
                   </span>
                 </div>
-                <div className="flex-1 space-y-2.5 overflow-y-auto p-2.5">
+                <div className="flex-1 space-y-2.5 overflow-y-auto p-2.5 bg-[#F1F5F8]/50">
                   {colItems.map((inc) => (
                     <button
                       key={inc.id}
                       type="button"
                       onClick={() => setDrawerIncidentId(inc.id)}
-                      className="w-full rounded-lg border border-[#293B52] bg-[#111C2E] p-3 text-left hover:border-[#38BDF8] transition-colors"
+                      className="w-full rounded-[10px] border border-[#D5E0E8] bg-white p-3 text-left shadow-xs hover:border-[#168A96] transition-colors"
                     >
                       <div className="flex items-center justify-between gap-1">
-                        <span className="font-mono-tabular text-[10px] text-[#38BDF8]">{inc.id}</span>
+                        <span className="font-mono-tabular text-[10px] font-semibold text-[#3678B8]">{inc.id}</span>
                         <SeverityTag severity={inc.severity} compact />
                       </div>
-                      <div className="mt-1.5 text-[12px] font-semibold text-[#F8FAFC] line-clamp-2">
+                      <div className="mt-1.5 text-[12px] font-semibold text-[#172B3D] line-clamp-2">
                         {inc.title}
                       </div>
-                      <div className="mt-1.5 text-[11px] text-[#A7B4C7]">
+                      <div className="mt-1.5 text-[11px] text-[#63778A]">
                         {inc.regionCode} · {inc.assignedTeamId || 'Unassigned'}
                       </div>
                     </button>
@@ -383,13 +384,14 @@ export const IncidentManagementPage: React.FC = () => {
         </div>
       )}
 
-      {/* Slide-Over Glass Incident Detail Drawer */}
+      {/* Slide-Over Incident Detail Drawer */}
       {drawerIncident && (
-        <div className="fixed inset-0 z-[1800] flex justify-end bg-[#0B1220]/60 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[1800] flex justify-end bg-[#172B3D]/40 backdrop-blur-sm">
           <div className="flex-1" onClick={() => setDrawerIncidentId(null)} />
-          <div className="glass-authority flex h-full w-full max-w-lg flex-col border-y-0 border-r-0">
+          <div className="flex h-full w-full max-w-lg flex-col border-l border-[#D5E0E8] bg-white shadow-[-16px_0_40px_rgba(23,43,61,0.16)]">
             <PanelHeader
               title={`Incident Workspace · ${drawerIncident.id}`}
+              accentColor="#3678B8"
               rightSlot={
                 <div className="flex items-center gap-2">
                   <DataClassBadge dataClass={drawerIncident.dataClass} />
@@ -397,7 +399,7 @@ export const IncidentManagementPage: React.FC = () => {
                     type="button"
                     onClick={() => setDrawerIncidentId(null)}
                     aria-label="Close incident drawer"
-                    className="rounded-lg p-1 text-[#A7B4C7] hover:bg-[#20324A] hover:text-[#F8FAFC]"
+                    className="rounded-[6px] p-1 text-[#8293A3] hover:bg-[#EAF0F5] hover:text-[#172B3D]"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -411,14 +413,14 @@ export const IncidentManagementPage: React.FC = () => {
                   <RegionCodeChip code={drawerIncident.regionCode} name={drawerIncident.locationName} />
                   <SeverityTag severity={drawerIncident.severity} />
                 </div>
-                <h2 className="font-display text-[18px] font-bold text-[#F8FAFC]">
+                <h2 className="font-display text-[18px] font-bold text-[#172B3D]">
                   {drawerIncident.title}
                 </h2>
-                <p className="text-[#A7B4C7] leading-relaxed">{drawerIncident.description}</p>
+                <p className="text-[#63778A] leading-relaxed">{drawerIncident.description}</p>
               </div>
 
               {/* Status Controls */}
-              <div className="rounded-xl border border-[#293B52] bg-[#111C2E] p-4 space-y-2.5">
+              <div className="rounded-[12px] border border-[#D5E0E8] bg-[#F1F5F8] p-4 space-y-2.5">
                 <div className="aegis-label">Workflow Status Transition</div>
                 {isAuthority ? (
                   <div className="flex flex-wrap gap-1.5">
@@ -429,10 +431,10 @@ export const IncidentManagementPage: React.FC = () => {
                         disabled={drawerIncident.status === st}
                         onClick={() => setPendingStatus({ id: drawerIncident.id, next: st })}
                         className={cn(
-                          'rounded-lg border px-2.5 py-1.5 font-mono-tabular text-[11px]',
+                          'rounded-[8px] border px-2.5 py-1.5 font-mono-tabular text-[11px] font-semibold transition-colors',
                           drawerIncident.status === st
-                            ? 'border-[#2DD4BF]/60 bg-[#2DD4BF]/15 text-[#2DD4BF]'
-                            : 'border-[#293B52] bg-[#17243A] text-[#A7B4C7] hover:border-[#38BDF8] hover:text-[#F8FAFC]'
+                            ? 'border-[#168A96] bg-[#168A96] text-white'
+                            : 'border-[#D5E0E8] bg-white text-[#63778A] hover:border-[#168A96] hover:text-[#172B3D]'
                         )}
                       >
                         {st}
@@ -440,29 +442,29 @@ export const IncidentManagementPage: React.FC = () => {
                     ))}
                   </div>
                 ) : (
-                  <div className="flex items-center gap-2 text-[12px] text-[#F59E0B]">
+                  <div className="flex items-center gap-2 text-[12px] text-[#D69A3B]">
                     <ShieldAlert className="h-4 w-4 shrink-0" />
                     <span>Authority role required to update workflow status.</span>
                   </div>
                 )}
               </div>
 
-              <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#293B52] bg-[#111C2E] p-3.5 font-mono-tabular text-[11px]">
+              <div className="grid grid-cols-2 gap-3 rounded-[12px] border border-[#D5E0E8] bg-[#F1F5F8] p-3.5 font-mono-tabular text-[11px]">
                 <div>
-                  <div className="text-[#7C8BA1]">Coordinates</div>
-                  <div className="text-[#38BDF8]">{formatCoords(drawerIncident.lat, drawerIncident.lon)}</div>
+                  <div className="text-[#8293A3]">Coordinates</div>
+                  <div className="font-semibold text-[#3678B8]">{formatCoords(drawerIncident.lat, drawerIncident.lon)}</div>
                 </div>
                 <div>
-                  <div className="text-[#7C8BA1]">Rescue Team</div>
-                  <div className="text-[#2DD4BF]">{drawerIncident.assignedTeamId || 'Unassigned'}</div>
+                  <div className="text-[#8293A3]">Rescue Team</div>
+                  <div className="font-semibold text-[#329779]">{drawerIncident.assignedTeamId || 'Unassigned'}</div>
                 </div>
                 <div>
-                  <div className="text-[#7C8BA1]">Verification</div>
-                  <div className="text-[#F8FAFC]">{drawerIncident.verificationStatus}</div>
+                  <div className="text-[#8293A3]">Verification</div>
+                  <div className="font-semibold text-[#172B3D]">{drawerIncident.verificationStatus}</div>
                 </div>
                 <div>
-                  <div className="text-[#7C8BA1]">Reporter</div>
-                  <div className="text-[#F8FAFC]">
+                  <div className="text-[#8293A3]">Reporter</div>
+                  <div className="font-semibold text-[#172B3D]">
                     {isAuthority ? drawerIncident.reporterLabel : 'REDACTED'}
                   </div>
                 </div>
@@ -472,15 +474,15 @@ export const IncidentManagementPage: React.FC = () => {
               <div className="space-y-2">
                 <div className="aegis-label">Related SOS Requests ({linkedSos.length})</div>
                 {linkedSos.length === 0 ? (
-                  <div className="text-[12px] text-[#7C8BA1]">No SOS requests in this region.</div>
+                  <div className="text-[12px] text-[#8293A3]">No SOS requests in this region.</div>
                 ) : (
                   linkedSos.map((s) => (
                     <div
                       key={s.id}
-                      className="flex items-center justify-between rounded-lg border border-[#293B52] bg-[#111C2E] px-3 py-2 text-[12px]"
+                      className="flex items-center justify-between rounded-[8px] border border-[#D5E0E8] bg-[#F1F5F8] px-3 py-2 text-[12px]"
                     >
-                      <span className="font-mono-tabular text-[#38BDF8]">{s.id}</span>
-                      <span className="truncate mx-2 text-[#F8FAFC]">{s.locationName}</span>
+                      <span className="font-mono-tabular font-semibold text-[#3678B8]">{s.id}</span>
+                      <span className="truncate mx-2 font-medium text-[#172B3D]">{s.locationName}</span>
                       <SeverityTag severity={s.severity} compact />
                     </div>
                   ))
@@ -492,10 +494,10 @@ export const IncidentManagementPage: React.FC = () => {
                 {linkedResources.map((r) => (
                   <div
                     key={r.id}
-                    className="flex items-center justify-between rounded-lg border border-[#293B52] bg-[#111C2E] px-3 py-2 text-[12px]"
+                    className="flex items-center justify-between rounded-[8px] border border-[#D5E0E8] bg-[#F1F5F8] px-3 py-2 text-[12px]"
                   >
-                    <span className="text-[#F8FAFC]">{r.label}</span>
-                    <span className="font-mono-tabular text-[#A7B4C7]">
+                    <span className="font-medium text-[#172B3D]">{r.label}</span>
+                    <span className="font-mono-tabular text-[#63778A]">
                       {r.available} / {r.required} {r.unit}
                     </span>
                   </div>
@@ -517,16 +519,17 @@ export const IncidentManagementPage: React.FC = () => {
 
       {/* New Incident Modal */}
       {reportModalOpen && (
-        <div className="fixed inset-0 z-[1850] flex items-center justify-center bg-[#0B1220]/80 p-4 backdrop-blur-sm">
-          <div className="glass-authority w-full max-w-lg rounded-xl overflow-hidden">
+        <div className="fixed inset-0 z-[1850] flex items-center justify-center bg-[#172B3D]/40 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-lg rounded-[14px] border border-[#D5E0E8] bg-white shadow-[0_24px_56px_rgba(23,43,61,0.18)] overflow-hidden">
             <PanelHeader
               title="Submit Incident Report (Schema & Coordinate Validator)"
+              accentColor="#168A96"
               rightSlot={
                 <button
                   type="button"
                   onClick={() => setReportModalOpen(false)}
                   aria-label="Close modal"
-                  className="text-[#A7B4C7] hover:text-[#F8FAFC]"
+                  className="rounded-[6px] p-1 text-[#8293A3] hover:bg-[#EAF0F5] hover:text-[#172B3D]"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -541,7 +544,7 @@ export const IncidentManagementPage: React.FC = () => {
                     value={formTitle}
                     onChange={(e) => setFormTitle(e.target.value)}
                     placeholder="e.g., Bridge approach embankment washed out"
-                    className="mt-1 h-9 w-full rounded-lg border border-[#293B52] bg-[#0B1220] px-3 text-[#F8FAFC]"
+                    className="mt-1 h-9 w-full rounded-[8px] border border-[#D5E0E8] bg-white px-3 text-[#172B3D] focus:border-[#168A96] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -549,7 +552,7 @@ export const IncidentManagementPage: React.FC = () => {
                   <select
                     value={formCategory}
                     onChange={(e) => setFormCategory(e.target.value as DisasterCategory)}
-                    className="mt-1 h-9 w-full rounded-lg border border-[#293B52] bg-[#0B1220] px-2 text-[#F8FAFC]"
+                    className="mt-1 h-9 w-full rounded-[8px] border border-[#D5E0E8] bg-white px-2 text-[#172B3D] focus:border-[#168A96] focus:outline-none"
                   >
                     {DISASTER_CATEGORY_LIST.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -563,7 +566,7 @@ export const IncidentManagementPage: React.FC = () => {
                   <select
                     value={formSeverity}
                     onChange={(e) => setFormSeverity(e.target.value as SeverityLevel)}
-                    className="mt-1 h-9 w-full rounded-lg border border-[#293B52] bg-[#0B1220] px-2 text-[#F8FAFC]"
+                    className="mt-1 h-9 w-full rounded-[8px] border border-[#D5E0E8] bg-white px-2 text-[#172B3D] focus:border-[#168A96] focus:outline-none"
                   >
                     <option value="CRITICAL">CRITICAL</option>
                     <option value="HIGH">HIGH</option>
@@ -577,7 +580,7 @@ export const IncidentManagementPage: React.FC = () => {
                     type="text"
                     value={formLat}
                     onChange={(e) => setFormLat(e.target.value)}
-                    className="mt-1 h-9 w-full rounded-lg border border-[#293B52] bg-[#0B1220] px-3 font-mono-tabular text-[#F8FAFC]"
+                    className="mt-1 h-9 w-full rounded-[8px] border border-[#D5E0E8] bg-white px-3 font-mono-tabular text-[#172B3D] focus:border-[#168A96] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -586,7 +589,7 @@ export const IncidentManagementPage: React.FC = () => {
                     type="text"
                     value={formLon}
                     onChange={(e) => setFormLon(e.target.value)}
-                    className="mt-1 h-9 w-full rounded-lg border border-[#293B52] bg-[#0B1220] px-3 font-mono-tabular text-[#F8FAFC]"
+                    className="mt-1 h-9 w-full rounded-[8px] border border-[#D5E0E8] bg-white px-3 font-mono-tabular text-[#172B3D] focus:border-[#168A96] focus:outline-none"
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -595,7 +598,7 @@ export const IncidentManagementPage: React.FC = () => {
                     type="text"
                     value={formLocation}
                     onChange={(e) => setFormLocation(e.target.value)}
-                    className="mt-1 h-9 w-full rounded-lg border border-[#293B52] bg-[#0B1220] px-3 text-[#F8FAFC]"
+                    className="mt-1 h-9 w-full rounded-[8px] border border-[#D5E0E8] bg-white px-3 text-[#172B3D] focus:border-[#168A96] focus:outline-none"
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -604,7 +607,7 @@ export const IncidentManagementPage: React.FC = () => {
                     rows={2}
                     value={formDesc}
                     onChange={(e) => setFormDesc(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-[#293B52] bg-[#0B1220] p-2.5 text-[#F8FAFC]"
+                    className="mt-1 w-full rounded-[8px] border border-[#D5E0E8] bg-white p-2.5 text-[#172B3D] focus:border-[#168A96] focus:outline-none"
                   />
                 </div>
               </div>
@@ -612,10 +615,10 @@ export const IncidentManagementPage: React.FC = () => {
               {formFeedback && (
                 <div
                   className={cn(
-                    'rounded-lg border p-2.5 text-[11px]',
+                    'rounded-[8px] border p-2.5 text-[11px]',
                     formFeedback.ok
-                      ? 'border-[#22C55E]/50 bg-[#22C55E]/10 text-[#22C55E]'
-                      : 'border-[#EF4444]/60 bg-[#EF4444]/15 text-[#F87171]'
+                      ? 'border-[#BCE2D3] bg-[#E8F4EF] text-[#329779]'
+                      : 'border-[#F1C6C8] bg-[#FCEBEC] text-[#D45C61]'
                   )}
                 >
                   {formFeedback.messages.map((m, i) => (

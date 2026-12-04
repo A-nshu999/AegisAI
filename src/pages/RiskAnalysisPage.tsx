@@ -36,8 +36,9 @@ export const RiskAnalysisPage: React.FC = () => {
   }, [riskZones, events]);
 
   return (
-    <div className="min-h-full bg-[#0B1220] p-4 text-[#F8FAFC] sm:p-6 space-y-5">
+    <div className="min-h-full bg-[#F1F5F8] p-4 text-[#172B3D] sm:p-6 space-y-5">
       <AuthorityPageHeader
+        eyebrow="RISK & EXPOSURE MATRIX"
         title="Regional Risk Analysis"
         subtitle="Multi-factor hazard exposure estimates · Scores are analytical indicators, not guarantees"
         regionCode={region.code}
@@ -46,28 +47,28 @@ export const RiskAnalysisPage: React.FC = () => {
       />
 
       {/* Transparency Notice */}
-      <AuthoritySurface className="border-[#38BDF8]/35 bg-[#111C2E] px-4 py-3 text-[12px] text-[#A7B4C7]">
-        <strong className="font-semibold text-[#38BDF8]">Methodology Note:</strong> Risk scores reflect
+      <div className="rounded-[12px] border border-[#C1D8EE] bg-[#EDF3FA] px-4 py-3 text-[12px] text-[#172B3D]">
+        <strong className="font-semibold text-[#3678B8]">Methodology Note:</strong> Risk scores reflect
         rule-weighted demonstration indicators. Zones lacking required sensor inputs return{' '}
-        <span className="font-mono-tabular font-medium text-[#F59E0B]">INSUFFICIENT_DATA</span> instead of a
-        fabricated numeric score. Model confidence displays as <span className="font-mono-tabular">N/A</span>{' '}
+        <span className="font-mono-tabular font-semibold text-[#D69A3B]">INSUFFICIENT_DATA</span> instead of a
+        fabricated numeric score. Model confidence displays as <span className="font-mono-tabular font-semibold">N/A</span>{' '}
         when no validated supervised checkpoint is attached.
-      </AuthoritySurface>
+      </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* Ranked State Exposure Bar Chart */}
         <AuthoritySurface className="overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[#293B52] bg-[#111C2E] px-4 py-3">
-            <h2 className="font-display text-[14px] font-semibold text-[#F8FAFC]">
+          <div className="flex items-center justify-between border-b border-[#E4EBF1] bg-white px-4 py-3">
+            <h2 className="font-display text-[14px] font-semibold text-[#172B3D]">
               State-Wise Assessed Risk Score
             </h2>
-            <span className="font-mono-tabular text-[11px] text-[#A7B4C7]">
+            <span className="font-mono-tabular text-[11px] font-semibold text-[#63778A]">
               {stateComparison.length} REGIONS
             </span>
           </div>
           <div className="h-[280px] p-4">
             {stateComparison.filter((s) => s.maxScore !== null).length === 0 ? (
-              <div className="flex h-full items-center justify-center font-mono-tabular text-[12px] text-[#7C8BA1]">
+              <div className="flex h-full items-center justify-center font-mono-tabular text-[12px] text-[#8293A3]">
                 No scored risk zones in {region.code}
               </div>
             ) : (
@@ -77,27 +78,27 @@ export const RiskAnalysisPage: React.FC = () => {
                   layout="vertical"
                   margin={{ top: 4, right: 20, left: 10, bottom: 4 }}
                 >
-                  <CartesianGrid stroke="#293B52" horizontal={false} />
+                  <CartesianGrid stroke="#E4EBF1" horizontal={false} />
                   <XAxis
                     type="number"
                     domain={[0, 100]}
-                    tick={{ fill: '#A7B4C7', fontSize: 11 }}
-                    stroke="#293B52"
+                    tick={{ fill: '#63778A', fontSize: 11 }}
+                    stroke="#D5E0E8"
                   />
                   <YAxis
                     type="category"
                     dataKey="code"
                     width={38}
-                    tick={{ fill: '#38BDF8', fontSize: 11 }}
-                    stroke="#293B52"
+                    tick={{ fill: '#168A96', fontSize: 11, fontWeight: 600 }}
+                    stroke="#D5E0E8"
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#111C2E',
-                      border: '1px solid #293B52',
+                      backgroundColor: '#FFFFFF',
+                      border: '1px solid #D5E0E8',
                       borderRadius: '8px',
                       fontSize: '12px',
-                      color: '#F8FAFC',
+                      color: '#172B3D',
                     }}
                   />
                   <Bar dataKey="maxScore" name="Risk Index (0-100)" radius={[0, 4, 4, 0]}>
@@ -108,10 +109,10 @@ export const RiskAnalysisPage: React.FC = () => {
                           key={entry.id}
                           fill={
                             (entry.maxScore ?? 0) >= 85
-                              ? '#EF4444'
+                              ? '#D45C61'
                               : (entry.maxScore ?? 0) >= 70
-                                ? '#F97316'
-                                : '#F59E0B'
+                                ? '#D69A3B'
+                                : '#3678B8'
                           }
                         />
                       ))}
@@ -124,11 +125,11 @@ export const RiskAnalysisPage: React.FC = () => {
 
         {/* India 36-Region Heat Matrix */}
         <AuthoritySurface className="overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[#293B52] bg-[#111C2E] px-4 py-3">
-            <h2 className="font-display text-[14px] font-semibold text-[#F8FAFC]">
+          <div className="flex items-center justify-between border-b border-[#E4EBF1] bg-white px-4 py-3">
+            <h2 className="font-display text-[14px] font-semibold text-[#172B3D]">
               All-India 36-Region Hazard Matrix
             </h2>
-            <span className="text-[11px] text-[#A7B4C7]">Click region to scope</span>
+            <span className="text-[11px] text-[#63778A]">Click region to scope</span>
           </div>
           <div className="grid grid-cols-6 gap-1.5 p-4 sm:grid-cols-9">
             {INDIAN_REGIONS.map((st) => {
@@ -137,22 +138,22 @@ export const RiskAnalysisPage: React.FC = () => {
               const isSelected = region.id === st.id;
               const styleClass =
                 rz?.riskLevel === 'CRITICAL'
-                  ? 'border-[#EF4444]/60 bg-[#EF4444]/15 text-[#EF4444]'
+                  ? 'border-[#F1C6C8] bg-[#FCEBEC] text-[#D45C61]'
                   : rz?.riskLevel === 'HIGH'
-                    ? 'border-[#F97316]/60 bg-[#F97316]/15 text-[#F97316]'
+                    ? 'border-[#EED6AA] bg-[#FBF3E5] text-[#D69A3B]'
                     : rz?.riskLevel === 'INSUFFICIENT_DATA'
-                      ? 'border-[#7C8BA1]/50 bg-[#111C2E] text-[#A7B4C7]'
+                      ? 'border-[#D5E0E8] bg-[#EAF0F5] text-[#63778A]'
                       : evtCount > 0
-                        ? 'border-[#38BDF8]/45 bg-[#38BDF8]/10 text-[#38BDF8]'
-                        : 'border-[#293B52] bg-[#111C2E] text-[#7C8BA1]';
+                        ? 'border-[#C1D8EE] bg-[#EAF2FA] text-[#3678B8]'
+                        : 'border-[#D5E0E8] bg-white text-[#8293A3]';
               return (
                 <button
                   key={st.id}
                   type="button"
                   onClick={() => setRegionId(st.id)}
                   title={`${st.name} (${st.code}) — ${rz ? rz.riskLevel : `${evtCount} events`}`}
-                  className={`flex flex-col items-center justify-center rounded-lg border py-2 font-mono-tabular text-[11px] transition-colors hover:border-[#38BDF8] ${styleClass} ${
-                    isSelected ? 'ring-1 ring-[#38BDF8]' : ''
+                  className={`flex flex-col items-center justify-center rounded-[8px] border py-2 font-mono-tabular text-[11px] transition-colors hover:border-[#168A96] ${styleClass} ${
+                    isSelected ? 'ring-2 ring-[#168A96]' : ''
                   }`}
                 >
                   <span className="font-semibold">{st.code}</span>
@@ -172,78 +173,83 @@ export const RiskAnalysisPage: React.FC = () => {
 
       {/* Detailed Risk Zone Breakdown Cards */}
       <AuthoritySurface className="overflow-hidden">
-        <div className="flex items-center justify-between border-b border-[#293B52] bg-[#111C2E] px-4 py-3">
-          <h2 className="font-display text-[14px] font-semibold text-[#F8FAFC]">
+        <div className="flex items-center justify-between border-b border-[#E4EBF1] bg-white px-4 py-3">
+          <h2 className="font-display text-[14px] font-semibold text-[#172B3D]">
             Assessed Risk Zones &amp; Contributing Factors
           </h2>
-          <span className="font-mono-tabular text-[11px] text-[#A7B4C7]">
+          <span className="font-mono-tabular text-[11px] font-semibold text-[#63778A]">
             {riskZones.length} ZONES
           </span>
         </div>
-        <div className="divide-y divide-[#293B52]">
-          {riskZones.map((rz) => (
-            <div key={rz.id} className="grid grid-cols-1 gap-4 p-4 lg:grid-cols-[270px_1fr_250px]">
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono-tabular text-[11px] font-semibold text-[#38BDF8]">
-                    {rz.id}
-                  </span>
-                  <SeverityTag severity={rz.riskLevel} />
+        <div className="divide-y divide-[#E4EBF1]">
+          {riskZones.map((rz) => {
+            const scoreColor =
+              rz.riskLevel === 'CRITICAL'
+                ? '#D45C61'
+                : rz.riskLevel === 'HIGH'
+                  ? '#D69A3B'
+                  : rz.riskLevel === 'MODERATE'
+                    ? '#3678B8'
+                    : rz.riskLevel === 'LOW'
+                      ? '#329779'
+                      : '#63778A';
+            return (
+              <div key={rz.id} className="grid grid-cols-1 gap-4 p-4 lg:grid-cols-[270px_1fr_250px]">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono-tabular text-[11px] font-semibold text-[#168A96]">
+                      {rz.id}
+                    </span>
+                    <SeverityTag severity={rz.riskLevel} />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <HazardGlyph category={rz.hazard} size={16} />
+                    <span className="font-semibold text-[#172B3D]">
+                      {rz.district || rz.regionName}
+                    </span>
+                    <RegionCodeChip code={rz.regionCode} />
+                  </div>
+                  <div className="font-mono-tabular text-[11px] text-[#63778A]">
+                    Score:{' '}
+                    <strong style={{ color: scoreColor || SEVERITY_STYLES.MODERATE.color }}>
+                      {rz.riskScore !== null ? `${rz.riskScore} / 100` : 'INSUFFICIENT DATA'}
+                    </strong>{' '}
+                    · Conf: {rz.modelConfidence !== null ? `${rz.modelConfidence}%` : 'N/A'}
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <HazardGlyph category={rz.hazard} size={16} />
-                  <span className="font-semibold text-[#F8FAFC]">
-                    {rz.district || rz.regionName}
-                  </span>
-                  <RegionCodeChip code={rz.regionCode} />
-                </div>
-                <div className="font-mono-tabular text-[11px] text-[#A7B4C7]">
-                  Score:{' '}
-                  <strong
-                    style={{
-                      color:
-                        rz.riskLevel === 'INSUFFICIENT_DATA'
-                          ? '#A7B4C7'
-                          : SEVERITY_STYLES[rz.riskLevel].color,
-                    }}
-                  >
-                    {rz.riskScore !== null ? `${rz.riskScore} / 100` : 'INSUFFICIENT DATA'}
-                  </strong>{' '}
-                  · Conf: {rz.modelConfidence !== null ? `${rz.modelConfidence}%` : 'N/A'}
-                </div>
-              </div>
 
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {rz.factors.map((f) => (
-                  <div
-                    key={f.name}
-                    className={`flex items-center justify-between rounded-lg border px-3 py-1.5 text-[11px] ${
-                      f.available
-                        ? 'border-[#293B52] bg-[#111C2E]'
-                        : 'border-[#F59E0B]/35 bg-[#F59E0B]/5'
-                    }`}
-                  >
-                    <span className="text-[#A7B4C7]">{f.name}</span>
-                    <span
-                      className={`font-mono-tabular text-[11px] font-medium ${
-                        f.available ? 'text-[#F8FAFC]' : 'text-[#F59E0B]'
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {rz.factors.map((f) => (
+                    <div
+                      key={f.name}
+                      className={`flex items-center justify-between rounded-[8px] border px-3 py-1.5 text-[11px] ${
+                        f.available
+                          ? 'border-[#D5E0E8] bg-[#F1F5F8]'
+                          : 'border-[#EED6AA] bg-[#FBF3E5]'
                       }`}
                     >
-                      {f.value}
-                    </span>
-                  </div>
-                ))}
-              </div>
+                      <span className="text-[#63778A]">{f.name}</span>
+                      <span
+                        className={`font-mono-tabular text-[11px] font-semibold ${
+                          f.available ? 'text-[#172B3D]' : 'text-[#D69A3B]'
+                        }`}
+                      >
+                        {f.value}
+                      </span>
+                    </div>
+                  ))}
+                </div>
 
-              <div className="flex flex-col justify-between text-[11px]">
-                <p className="text-[#A7B4C7] leading-relaxed">{rz.limitations}</p>
-                <div className="mt-2 flex items-center justify-between font-mono-tabular text-[10px] text-[#7C8BA1]">
-                  <span>{DISASTER_STYLES[rz.hazard].shortLabel}</span>
-                  <span>{formatTimestampCompact(rz.lastUpdated)}</span>
+                <div className="flex flex-col justify-between text-[11px]">
+                  <p className="text-[#63778A] leading-relaxed">{rz.limitations}</p>
+                  <div className="mt-2 flex items-center justify-between font-mono-tabular text-[10px] text-[#8293A3]">
+                    <span>{DISASTER_STYLES[rz.hazard].shortLabel}</span>
+                    <span>{formatTimestampCompact(rz.lastUpdated)}</span>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </AuthoritySurface>
     </div>

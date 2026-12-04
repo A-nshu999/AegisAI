@@ -10,18 +10,20 @@ import {
   PhoneCall,
   Radio,
   ShieldAlert,
-  ShieldCheck,
 } from 'lucide-react';
 import { DISASTER_CATEGORY_LIST, type DisasterCategory, type SeverityLevel } from '@/config/disasterStyles';
 import { ALL_INDIA_REGION, INDIAN_REGIONS } from '@/config/regions';
 import { useAegis } from '@/context/AegisContext';
+import { useAuth } from '@/context/AuthContext';
 import { APPROVED_GUIDANCE_KB } from '@/services/ragKnowledgeBase';
 import { IndiaDisasterMap } from '@/components/map/IndiaDisasterMap';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { AegisLogo } from '@/components/brand/AegisLogo';
 import { DataClassBadge, SeverityTag } from '@/components/ui/InstrumentPrimitives';
 import { formatTimestampCompact } from '@/lib/utils';
 
 export const CitizenPortalPage: React.FC = () => {
+  const { user, isAuthenticated, logout } = useAuth();
   const {
     region,
     setRegionId,
@@ -103,7 +105,7 @@ export const CitizenPortalPage: React.FC = () => {
               <span>Home</span>
             </Link>
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-[#15803D]" />
+              <AegisLogo size={26} tone="light" className="shrink-0" />
               <span className="font-display text-[17px] font-bold text-[#1F2937]">
                 AegisAI Citizen Safety Portal
               </span>
@@ -132,6 +134,24 @@ export const CitizenPortalPage: React.FC = () => {
             >
               Authority Portal
             </Link>
+            {isAuthenticated && user ? (
+              <button
+                type="button"
+                onClick={() => void logout()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCFCE7] bg-[#F0FDF4] px-3 py-1.5 text-[12px] font-semibold text-[#15803D] hover:bg-[#DCFCE7]"
+                title={`Signed in as ${user.email}`}
+              >
+                <span className="max-w-[110px] truncate">{user.fullName}</span>
+                <span className="text-[10px] text-[#64748B]">· Out</span>
+              </button>
+            ) : (
+              <Link
+                to="/auth/citizen/login"
+                className="inline-flex items-center rounded-lg bg-[#20343B] px-3 py-1.5 text-[12px] font-semibold text-[#F3F0E8] hover:bg-[#101B24]"
+              >
+                Sign In
+              </Link>
+            )}
           </div>
         </div>
       </header>

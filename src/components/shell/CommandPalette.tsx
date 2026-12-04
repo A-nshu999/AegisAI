@@ -123,30 +123,30 @@ export const CommandPalette: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-[2000] flex items-start justify-center bg-[#0B1220]/75 px-4 pt-16 backdrop-blur-sm"
+      className="fixed inset-0 z-[2000] flex items-start justify-center bg-[#172B3D]/40 px-4 pt-16 backdrop-blur-sm"
       onClick={() => setCommandPaletteOpen(false)}
     >
       <div
         role="dialog"
         aria-label="Global Command Search"
         onClick={(e) => e.stopPropagation()}
-        className="glass-authority w-full max-w-2xl overflow-hidden rounded-xl shadow-2xl"
+        className="w-full max-w-2xl overflow-hidden rounded-[14px] border border-[#D5E0E8] bg-white shadow-[0_24px_56px_rgba(23,43,61,0.18)]"
       >
-        <div className="flex items-center gap-2.5 border-b border-[rgba(148,163,184,0.16)] px-4 py-3">
-          <Search className="h-4 w-4 text-[#38BDF8]" />
+        <div className="flex items-center gap-2.5 border-b border-[#E4EBF1] px-4 py-3">
+          <Search className="h-4 w-4 text-[#168A96]" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search 36 Indian States/UTs, events, incidents, rescue teams, or pages..."
-            className="w-full bg-transparent text-[13px] text-[#F8FAFC] placeholder-[#7C8BA1] focus:outline-none"
+            className="w-full bg-transparent text-[13px] text-[#172B3D] placeholder-[#8293A3] focus:outline-none"
           />
           <button
             type="button"
             onClick={() => setCommandPaletteOpen(false)}
             aria-label="Close search"
-            className="rounded-md border border-[#293B52] bg-[#111C2E] p-1.5 text-[#A7B4C7] hover:text-[#F8FAFC]"
+            className="rounded-[6px] border border-[#D5E0E8] bg-[#F1F5F8] p-1.5 text-[#63778A] hover:text-[#172B3D]"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -155,7 +155,7 @@ export const CommandPalette: React.FC = () => {
         <div className="max-h-[420px] overflow-y-auto p-3 space-y-4">
           {matchedPages.length > 0 && (
             <div>
-              <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#7C8BA1]">
+              <div className="px-2 pb-1 font-mono-tabular text-[10px] font-semibold uppercase tracking-wider text-[#8293A3]">
                 Navigation Views
               </div>
               <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
@@ -167,13 +167,13 @@ export const CommandPalette: React.FC = () => {
                       navigate(p.path);
                       setCommandPaletteOpen(false);
                     }}
-                    className="flex items-center justify-between rounded-lg px-2.5 py-2 text-left text-[12px] text-[#A7B4C7] hover:bg-[#20324A] hover:text-[#F8FAFC]"
+                    className="flex items-center justify-between rounded-[8px] px-2.5 py-2 text-left text-[12px] text-[#63778A] hover:bg-[#EAF0F5] hover:text-[#172B3D]"
                   >
-                    <span className="flex items-center gap-2">
-                      <Compass className="h-3.5 w-3.5 text-[#38BDF8]" />
+                    <span className="flex items-center gap-2 font-medium text-[#172B3D]">
+                      <Compass className="h-3.5 w-3.5 text-[#168A96]" />
                       {p.label}
                     </span>
-                    <span className="font-mono-tabular text-[10px] text-[#7C8BA1]">{p.group}</span>
+                    <span className="font-mono-tabular text-[10px] text-[#8293A3]">{p.group}</span>
                   </button>
                 ))}
               </div>
@@ -182,7 +182,7 @@ export const CommandPalette: React.FC = () => {
 
           {matchedRegions.length > 0 && (
             <div>
-              <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#7C8BA1]">
+              <div className="px-2 pb-1 font-mono-tabular text-[10px] font-semibold uppercase tracking-wider text-[#8293A3]">
                 Regions (Scope Switch)
               </div>
               <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
@@ -194,13 +194,13 @@ export const CommandPalette: React.FC = () => {
                       setRegionId(r.id, null);
                       setCommandPaletteOpen(false);
                     }}
-                    className="flex items-center justify-between rounded-lg px-2.5 py-2 text-left text-[12px] text-[#A7B4C7] hover:bg-[#20324A] hover:text-[#F8FAFC]"
+                    className="flex items-center justify-between rounded-[8px] px-2.5 py-2 text-left text-[12px] text-[#172B3D] hover:bg-[#EAF0F5]"
                   >
                     <span className="flex items-center gap-2 truncate">
-                      <Globe className="h-3.5 w-3.5 text-[#2DD4BF]" />
+                      <Globe className="h-3.5 w-3.5 text-[#3678B8]" />
                       <span className="truncate">{r.name}</span>
                     </span>
-                    <span className="font-mono-tabular text-[10px] font-semibold text-[#38BDF8]">
+                    <span className="font-mono-tabular text-[10px] font-semibold text-[#168A96]">
                       {r.code}
                     </span>
                   </button>
@@ -211,7 +211,7 @@ export const CommandPalette: React.FC = () => {
 
           {matchedEvents.length > 0 && (
             <div>
-              <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#7C8BA1]">
+              <div className="px-2 pb-1 font-mono-tabular text-[10px] font-semibold uppercase tracking-wider text-[#8293A3]">
                 Disaster Events
               </div>
               {matchedEvents.map((e) => (
@@ -223,16 +223,16 @@ export const CommandPalette: React.FC = () => {
                     navigate('/events');
                     setCommandPaletteOpen(false);
                   }}
-                  className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-[12px] text-[#A7B4C7] hover:bg-[#20324A] hover:text-[#F8FAFC]"
+                  className="flex w-full items-center justify-between rounded-[8px] px-2.5 py-2 text-left text-[12px] text-[#172B3D] hover:bg-[#EAF0F5]"
                 >
                   <span className="flex items-center gap-2 truncate">
-                    <ShieldAlert className="h-3.5 w-3.5 text-[#F97316]" />
-                    <span className="font-mono-tabular text-[11px] font-medium text-[#38BDF8]">
+                    <ShieldAlert className="h-3.5 w-3.5 text-[#D69A3B]" />
+                    <span className="font-mono-tabular text-[11px] font-semibold text-[#3678B8]">
                       {e.id}
                     </span>
                     <span className="truncate">{e.title}</span>
                   </span>
-                  <span className="font-mono-tabular text-[10px] text-[#7C8BA1]">
+                  <span className="font-mono-tabular text-[10px] text-[#8293A3]">
                     {e.regionCode} · {e.dataClass}
                   </span>
                 </button>
@@ -244,7 +244,7 @@ export const CommandPalette: React.FC = () => {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {matchedIncidents.length > 0 && (
                 <div>
-                  <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#7C8BA1]">
+                  <div className="px-2 pb-1 font-mono-tabular text-[10px] font-semibold uppercase tracking-wider text-[#8293A3]">
                     Incidents
                   </div>
                   {matchedIncidents.map((inc) => (
@@ -255,7 +255,7 @@ export const CommandPalette: React.FC = () => {
                         navigate('/incidents');
                         setCommandPaletteOpen(false);
                       }}
-                      className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[11px] text-[#A7B4C7] hover:bg-[#20324A] hover:text-[#F8FAFC]"
+                      className="flex w-full items-center justify-between rounded-[8px] px-2.5 py-1.5 text-left text-[11px] text-[#63778A] hover:bg-[#EAF0F5] hover:text-[#172B3D]"
                     >
                       <span className="truncate">
                         {inc.id} · {inc.title}
@@ -266,7 +266,7 @@ export const CommandPalette: React.FC = () => {
               )}
               {matchedTeams.length > 0 && (
                 <div>
-                  <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#7C8BA1]">
+                  <div className="px-2 pb-1 font-mono-tabular text-[10px] font-semibold uppercase tracking-wider text-[#8293A3]">
                     Rescue Teams
                   </div>
                   {matchedTeams.map((t) => (
@@ -277,11 +277,11 @@ export const CommandPalette: React.FC = () => {
                         navigate('/teams');
                         setCommandPaletteOpen(false);
                       }}
-                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[11px] text-[#A7B4C7] hover:bg-[#20324A] hover:text-[#F8FAFC]"
+                      className="flex w-full items-center gap-2 rounded-[8px] px-2.5 py-1.5 text-left text-[11px] text-[#63778A] hover:bg-[#EAF0F5] hover:text-[#172B3D]"
                     >
-                      <Truck className="h-3 w-3 text-[#38BDF8]" />
-                      <span className="font-mono-tabular text-[#F8FAFC]">{t.callsign}</span>
-                      <span className="text-[#7C8BA1]">({t.regionCode})</span>
+                      <Truck className="h-3 w-3 text-[#329779]" />
+                      <span className="font-mono-tabular font-semibold text-[#172B3D]">{t.callsign}</span>
+                      <span className="text-[#8293A3]">({t.regionCode})</span>
                     </button>
                   ))}
                 </div>

@@ -15,6 +15,12 @@ import type {
   DisasterEvent,
   WeatherObservation,
 } from '../src/types/aegis';
+import {
+  AuthService,
+  createAuthMiddleware,
+  createAuthRouter,
+  type AuthRequest,
+} from './auth';
 
 // Load .env from project root without extra dependencies
 function loadEnvFile() {
@@ -39,8 +45,25 @@ loadEnvFile();
 const app = express();
 const PORT = Number(process.env.PORT || 3001);
 
-app.use(cors());
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || /^http:\/\/localhost(:\d+)?$/.test(origin) || /^http:\/\/127\.0\.0\.1(:\d+)?$/.test(origin)) {
+        callback(null, true);
+        return;
+      }
+      callback(new Error('Origin not permitted by CORS policy'));
+    },
+    credentials: true,
+  })
+);
 app.use(express.json({ limit: '2mb' }));
+
+const authService = new AuthService({
+  storeFilePath: path.resolve(process.cwd(), 'server', 'authStore.json'),
+});
+const { requireAuth, requireRole } = createAuthMiddleware(authService);
+app.use('/api/auth', createAuthRouter(authService));
 
 const incidentStore = [...DEMO_INCIDENTS];
 const sosStore = [...DEMO_SOS_REQUESTS];
@@ -510,6 +533,40 @@ app.post('/api/incidents', (req, res) => {
   }
   incidentStore.unshift(result.data);
   res.status(201).json({ ok: true, item: result.data, warnings: result.warnings });
+});
+
+app.patch(
+  '/api/incidents/:id/status',
+  requireAuth,
+  requireRole(['AUTHORITY', 'ADMIN']),
+  (req: AuthRequest, res) => {
+    const incident = incidentStore.find((item) => item.id === req.params.id);
+    if (!incident) {
+      res.status(404).json({ ok: false, error: 'Incident record not found.' });
+      return;
+    }
+    const allowedStatuses = ['REPORTED', 'UNDER_REVIEW', 'VERIFIED', 'ASSIGNED', 'RESOLVED'];
+    const nextStatus = typeof req.body?.status === 'string' ? req.body.status : '';
+    if (!allowedStatuses.includes(nextStatus)) {
+      res.status(400).json({ ok: false, error: 'Unsupported incident status transition.' });
+      return;
+    }
+    incident.status = nextStatus as typeof incident.status;
+    res.json({
+      ok: true,
+      item: incident,
+      updatedBy: req.authUser?.email,
+    });
+  }
+);
+
+app.get('/api/authority/session-audit', requireAuth, requireRole(['AUTHORITY', 'ADMIN']), (req: AuthRequest, res) => {
+  res.json({
+    ok: true,
+    operator: req.authUser,
+    clearance: req.authUser?.role,
+    timestamp: new Date().toISOString(),
+  });
 });
 
 app.get('/api/sos', (req, res) => {

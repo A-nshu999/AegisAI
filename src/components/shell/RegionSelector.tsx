@@ -88,16 +88,16 @@ export const RegionSelector: React.FC = () => {
         aria-expanded={open}
         aria-label="Select India State or Union Territory scope"
         className={cn(
-          'flex h-8 shrink-0 items-center gap-2 rounded-lg border border-[#293B52] bg-[#111C2E] px-2.5 text-[12px] text-[#F8FAFC] transition-colors hover:border-[#38BDF8] whitespace-nowrap',
-          open && 'border-[#38BDF8] bg-[#17243A]'
+          'flex h-8 shrink-0 items-center gap-2 rounded-[8px] border border-[#D5E0E8] bg-[#F1F5F8] px-2.5 text-[12px] text-[#172B3D] transition-colors hover:border-[#168A96] hover:bg-white whitespace-nowrap',
+          open && 'border-[#168A96] bg-white'
         )}
       >
-        <Globe className="h-3.5 w-3.5 shrink-0 text-[#38BDF8]" />
-        <span className="rounded border border-[#293B52] bg-[#17243A] px-1.5 py-0.5 font-mono-tabular text-[10px] font-semibold text-[#38BDF8]">
+        <Globe className="h-3.5 w-3.5 shrink-0 text-[#168A96]" />
+        <span className="rounded-[6px] border border-[#168A96]/25 bg-[#E8F3F4] px-1.5 py-0.5 font-mono-tabular text-[10px] font-semibold text-[#168A96]">
           {region.code}
         </span>
         <span className="max-w-[140px] truncate font-medium">{region.name}</span>
-        <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#A7B4C7]" />
+        <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#8293A3]" />
       </button>
 
       {region.id !== ALL_INDIA_REGION.id && (
@@ -110,32 +110,32 @@ export const RegionSelector: React.FC = () => {
                 aria-expanded={districtOpen}
                 aria-label="Select District"
                 className={cn(
-                  'flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-[#293B52] bg-[#111C2E] px-2.5 text-[11px] text-[#F8FAFC] transition-colors hover:border-[#2DD4BF] whitespace-nowrap',
-                  districtOpen && 'border-[#2DD4BF] bg-[#17243A]'
+                  'flex h-8 shrink-0 items-center gap-1.5 rounded-[8px] border border-[#D5E0E8] bg-[#F1F5F8] px-2.5 text-[11px] text-[#172B3D] transition-colors hover:border-[#168A96] hover:bg-white whitespace-nowrap',
+                  districtOpen && 'border-[#168A96] bg-white'
                 )}
               >
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#2DD4BF]" />
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#3678B8]" />
                 <span className="max-w-[155px] truncate font-medium">
                   {district ? district.name : `All Districts (${region.districts.length})`}
                 </span>
-                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#A7B4C7]" />
+                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#8293A3]" />
               </button>
 
               {districtOpen && (
                 <div
                   role="listbox"
                   aria-label="Districts List"
-                  className="absolute left-0 top-10 z-[1600] w-[300px] rounded-xl border border-[#293B52] bg-[#111C2E]/95 backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.65)]"
+                  className="absolute left-0 top-10 z-[1600] w-[300px] rounded-[12px] border border-[#D5E0E8] bg-white shadow-[0_18px_42px_rgba(23,43,61,0.14)]"
                 >
-                  <div className="flex items-center gap-2 border-b border-[rgba(148,163,184,0.16)] px-3 py-2.5">
-                    <Search className="h-3.5 w-3.5 text-[#7C8BA1]" />
+                  <div className="flex items-center gap-2 border-b border-[#E4EBF1] px-3 py-2.5">
+                    <Search className="h-3.5 w-3.5 text-[#8293A3]" />
                     <input
                       ref={districtInputRef}
                       type="text"
                       value={districtQuery}
                       onChange={(e) => setDistrictQuery(e.target.value)}
                       placeholder={`Filter ${region.districts.length} districts in ${region.code}...`}
-                      className="w-full bg-transparent text-[12px] text-[#F8FAFC] placeholder-[#7C8BA1] focus:outline-none"
+                      className="w-full bg-transparent text-[12px] text-[#172B3D] placeholder-[#8293A3] focus:outline-none"
                     />
                   </div>
 
@@ -148,12 +148,12 @@ export const RegionSelector: React.FC = () => {
                         setDistrictQuery('');
                       }}
                       className={cn(
-                        'flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-[12px] text-[#F8FAFC] hover:bg-[#20324A]',
-                        !district && 'bg-[#20324A] text-[#2DD4BF]'
+                        'flex w-full items-center justify-between rounded-[8px] px-2.5 py-2 text-left text-[12px] text-[#172B3D] hover:bg-[#EAF0F5]',
+                        !district && 'bg-[#E8F3F4] text-[#168A96] font-medium'
                       )}
                     >
-                      <span className="font-semibold">All Districts ({region.name})</span>
-                      <span className="rounded border border-[#293B52] bg-[#17243A] px-1.5 py-0.5 font-mono-tabular text-[10px] text-[#2DD4BF]">
+                      <span className="font-medium">All Districts ({region.name})</span>
+                      <span className="rounded-[6px] border border-[#168A96]/25 bg-white px-1.5 py-0.5 font-mono-tabular text-[10px] font-semibold text-[#168A96]">
                         {region.districts.length}
                       </span>
                     </button>
@@ -168,19 +168,19 @@ export const RegionSelector: React.FC = () => {
                           setDistrictQuery('');
                         }}
                         className={cn(
-                          'flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[12px] text-[#A7B4C7] hover:bg-[#20324A] hover:text-[#F8FAFC]',
-                          district?.id === d.id && 'bg-[#20324A] text-[#2DD4BF] font-medium'
+                          'flex w-full items-center justify-between rounded-[8px] px-2.5 py-1.5 text-left text-[12px] text-[#63778A] hover:bg-[#EAF0F5] hover:text-[#172B3D]',
+                          district?.id === d.id && 'bg-[#E8F3F4] text-[#168A96] font-medium'
                         )}
                       >
                         <span className="truncate">{d.name}</span>
-                        <span className="font-mono-tabular text-[10px] text-[#7C8BA1]">
+                        <span className="font-mono-tabular text-[10px] text-[#8293A3]">
                           {d.lat.toFixed(2)}, {d.lon.toFixed(2)}
                         </span>
                       </button>
                     ))}
 
                     {filteredDistricts.length === 0 && (
-                      <div className="px-2.5 py-3 text-center text-[11px] text-[#7C8BA1]">
+                      <div className="px-2.5 py-3 text-center text-[11px] text-[#8293A3]">
                         No matching district in {region.name}
                       </div>
                     )}
@@ -193,7 +193,7 @@ export const RegionSelector: React.FC = () => {
             type="button"
             onClick={resetToAllIndia}
             title="Clear state selection and return to All India"
-            className="flex h-8 shrink-0 items-center gap-1 rounded-lg border border-[#293B52] bg-[#111C2E] px-2 font-mono-tabular text-[10px] text-[#A7B4C7] hover:border-[#38BDF8] hover:text-[#F8FAFC]"
+            className="flex h-8 shrink-0 items-center gap-1 rounded-[8px] border border-[#D5E0E8] bg-white px-2 font-mono-tabular text-[10px] font-medium text-[#63778A] hover:border-[#168A96] hover:text-[#172B3D]"
           >
             <X className="h-3 w-3" />
             <span className="hidden xl:inline">IND</span>
@@ -205,17 +205,17 @@ export const RegionSelector: React.FC = () => {
         <div
           role="listbox"
           aria-label="States and Union Territories List"
-          className="absolute left-0 top-10 z-[1600] w-[320px] rounded-xl border border-[#293B52] bg-[#111C2E]/95 backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.65)]"
+          className="absolute left-0 top-10 z-[1600] w-[320px] rounded-[12px] border border-[#D5E0E8] bg-white shadow-[0_18px_42px_rgba(23,43,61,0.14)]"
         >
-          <div className="flex items-center gap-2 border-b border-[rgba(148,163,184,0.16)] px-3 py-2.5">
-            <Search className="h-3.5 w-3.5 text-[#7C8BA1]" />
+          <div className="flex items-center gap-2 border-b border-[#E4EBF1] px-3 py-2.5">
+            <Search className="h-3.5 w-3.5 text-[#8293A3]" />
             <input
               ref={inputRef}
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter 28 States / 8 UTs or district..."
-              className="w-full bg-transparent text-[12px] text-[#F8FAFC] placeholder-[#7C8BA1] focus:outline-none"
+              className="w-full bg-transparent text-[12px] text-[#172B3D] placeholder-[#8293A3] focus:outline-none"
             />
           </div>
 
@@ -229,19 +229,19 @@ export const RegionSelector: React.FC = () => {
                 setDistrictQuery('');
               }}
               className={cn(
-                'flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-[12px] text-[#F8FAFC] hover:bg-[#20324A]',
-                region.id === ALL_INDIA_REGION.id && 'bg-[#20324A] text-[#38BDF8]'
+                'flex w-full items-center justify-between rounded-[8px] px-2.5 py-2 text-left text-[12px] text-[#172B3D] hover:bg-[#EAF0F5]',
+                region.id === ALL_INDIA_REGION.id && 'bg-[#E8F3F4] text-[#168A96]'
               )}
             >
-              <span className="font-semibold">All India (National Scope)</span>
-              <span className="rounded border border-[#293B52] bg-[#111C2E] px-1.5 py-0.5 font-mono-tabular text-[10px] text-[#38BDF8]">
+              <span className="font-medium">All India (National Scope)</span>
+              <span className="rounded-[6px] border border-[#168A96]/25 bg-white px-1.5 py-0.5 font-mono-tabular text-[10px] font-semibold text-[#168A96]">
                 IND
               </span>
             </button>
 
             {filteredStates.length > 0 && (
               <div className="mt-2">
-                <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#7C8BA1]">
+                <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#8293A3]">
                   States ({filteredStates.length})
                 </div>
                 {filteredStates.map((st) => (
@@ -255,12 +255,12 @@ export const RegionSelector: React.FC = () => {
                       setDistrictQuery('');
                     }}
                     className={cn(
-                      'flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[12px] text-[#A7B4C7] hover:bg-[#20324A] hover:text-[#F8FAFC]',
-                      region.id === st.id && 'bg-[#20324A] text-[#38BDF8]'
+                      'flex w-full items-center justify-between rounded-[8px] px-2.5 py-1.5 text-left text-[12px] text-[#63778A] hover:bg-[#EAF0F5] hover:text-[#172B3D]',
+                      region.id === st.id && 'bg-[#E8F3F4] text-[#168A96] font-medium'
                     )}
                   >
                     <span className="truncate">{st.name}</span>
-                    <span className="font-mono-tabular text-[10px] text-[#7C8BA1]">
+                    <span className="font-mono-tabular text-[10px] text-[#8293A3]">
                       {st.code} · {st.districts.length}
                     </span>
                   </button>
@@ -270,7 +270,7 @@ export const RegionSelector: React.FC = () => {
 
             {filteredUts.length > 0 && (
               <div className="mt-2">
-                <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#7C8BA1]">
+                <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#8293A3]">
                   Union Territories ({filteredUts.length})
                 </div>
                 {filteredUts.map((ut) => (
@@ -284,12 +284,12 @@ export const RegionSelector: React.FC = () => {
                       setDistrictQuery('');
                     }}
                     className={cn(
-                      'flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[12px] text-[#A7B4C7] hover:bg-[#20324A] hover:text-[#F8FAFC]',
-                      region.id === ut.id && 'bg-[#20324A] text-[#38BDF8]'
+                      'flex w-full items-center justify-between rounded-[8px] px-2.5 py-1.5 text-left text-[12px] text-[#63778A] hover:bg-[#EAF0F5] hover:text-[#172B3D]',
+                      region.id === ut.id && 'bg-[#E8F3F4] text-[#168A96] font-medium'
                     )}
                   >
                     <span className="truncate">{ut.name}</span>
-                    <span className="font-mono-tabular text-[10px] text-[#7C8BA1]">
+                    <span className="font-mono-tabular text-[10px] text-[#8293A3]">
                       {ut.code} · {ut.districts.length}
                     </span>
                   </button>

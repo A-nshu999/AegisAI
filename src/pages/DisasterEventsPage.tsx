@@ -110,8 +110,9 @@ export const DisasterEventsPage: React.FC = () => {
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-5 bg-[#0B1220] p-4 text-[#F8FAFC] sm:p-6">
+    <div className="flex h-full min-h-0 flex-col gap-5 bg-[#F1F5F8] p-4 text-[#172B3D] sm:p-6">
       <AuthorityPageHeader
+        eyebrow="INTELLIGENCE STREAM"
         title="Disaster Events Log"
         subtitle={`Normalized multi-source hazard feed · ${visibleEvents.length} matching records`}
         regionCode={region.code}
@@ -122,7 +123,7 @@ export const DisasterEventsPage: React.FC = () => {
               aria-label="Filter by hazard category"
               value={catFilter}
               onChange={(e) => setCatFilter(e.target.value)}
-              className="h-9 rounded-lg border border-[#293B52] bg-[#111C2E] px-3 text-[12px] text-[#F8FAFC] focus:border-[#38BDF8] focus:outline-none"
+              className="h-9 rounded-[8px] border border-[#D5E0E8] bg-white px-3 text-[12px] text-[#172B3D] focus:border-[#168A96] focus:outline-none"
             >
               <option value="ALL">All Hazards (12)</option>
               {DISASTER_CATEGORY_LIST.map((c) => (
@@ -136,7 +137,7 @@ export const DisasterEventsPage: React.FC = () => {
               aria-label="Filter by event status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="h-9 rounded-lg border border-[#293B52] bg-[#111C2E] px-3 text-[12px] text-[#F8FAFC] focus:border-[#38BDF8] focus:outline-none"
+              className="h-9 rounded-[8px] border border-[#D5E0E8] bg-white px-3 text-[12px] text-[#172B3D] focus:border-[#168A96] focus:outline-none"
             >
               <option value="ALL">All Statuses</option>
               <option value="ACTIVE">ACTIVE</option>
@@ -147,18 +148,18 @@ export const DisasterEventsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowSourceCol((v) => !v)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#293B52] bg-[#17243A] px-3 text-[12px] font-medium text-[#A7B4C7] transition-colors hover:border-[#38BDF8] hover:text-[#F8FAFC]"
+              className="aegis-btn-secondary inline-flex h-9 items-center gap-1.5 px-3 text-[12px]"
             >
-              <Eye className="h-3.5 w-3.5" />
+              <Eye className="h-3.5 w-3.5 text-[#63778A]" />
               <span>{showSourceCol ? 'Hide Source' : 'Show Source'}</span>
             </button>
 
             <button
               type="button"
               onClick={exportCsv}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#293B52] bg-[#17243A] px-3 text-[12px] font-semibold text-[#F8FAFC] transition-colors hover:border-[#38BDF8] hover:bg-[#20324A]"
+              className="aegis-btn-secondary inline-flex h-9 items-center gap-1.5 px-3 text-[12px]"
             >
-              <Download className="h-3.5 w-3.5 text-[#38BDF8]" />
+              <Download className="h-3.5 w-3.5 text-[#168A96]" />
               <span>CSV Export</span>
             </button>
           </>
@@ -167,11 +168,11 @@ export const DisasterEventsPage: React.FC = () => {
 
       <div className="relative flex min-h-0 flex-1 gap-4">
         <AuthoritySurface className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[#293B52] bg-[#111C2E] px-4 py-3">
-            <span className="font-display text-[13px] font-semibold text-[#F8FAFC]">
+          <div className="flex items-center justify-between border-b border-[#E4EBF1] bg-white px-4 py-3">
+            <span className="font-display text-[13px] font-semibold text-[#172B3D]">
               Event Telemetry Matrix
             </span>
-            <span className="font-mono-tabular text-[11px] text-[#A7B4C7]">
+            <span className="font-mono-tabular text-[11px] font-semibold text-[#63778A]">
               {visibleEvents.length} EVENTS
             </span>
           </div>
@@ -192,14 +193,14 @@ export const DisasterEventsPage: React.FC = () => {
             <>
               <div className="flex-1 overflow-auto">
                 <table className="w-full border-collapse text-left text-[12px]">
-                  <thead className="sticky top-0 z-10 border-b border-[#293B52] bg-[#111C2E]">
-                    <tr className="text-[11px] font-medium text-[#7C8BA1]">
+                  <thead className="sticky top-0 z-10 border-b border-[#D5E0E8] bg-[#EAF0F5]">
+                    <tr className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#172B3D]">
                       <th className="px-4 py-2.5">Event ID</th>
                       <th className="px-3 py-2.5">
                         <button
                           type="button"
                           onClick={() => toggleSort('category')}
-                          className="inline-flex items-center gap-1 hover:text-[#38BDF8]"
+                          className="inline-flex items-center gap-1 hover:text-[#168A96]"
                         >
                           Type <ArrowUpDown className="h-3 w-3" />
                         </button>
@@ -209,7 +210,7 @@ export const DisasterEventsPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => toggleSort('regionCode')}
-                          className="inline-flex items-center gap-1 hover:text-[#38BDF8]"
+                          className="inline-flex items-center gap-1 hover:text-[#168A96]"
                         >
                           Region <ArrowUpDown className="h-3 w-3" />
                         </button>
@@ -218,7 +219,7 @@ export const DisasterEventsPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => toggleSort('severity')}
-                          className="inline-flex items-center gap-1 hover:text-[#38BDF8]"
+                          className="inline-flex items-center gap-1 hover:text-[#168A96]"
                         >
                           Severity <ArrowUpDown className="h-3 w-3" />
                         </button>
@@ -229,14 +230,14 @@ export const DisasterEventsPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => toggleSort('timestamp')}
-                          className="inline-flex items-center gap-1 hover:text-[#38BDF8]"
+                          className="inline-flex items-center gap-1 hover:text-[#168A96]"
                         >
                           Timestamp <ArrowUpDown className="h-3 w-3" />
                         </button>
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#293B52]">
+                  <tbody className="divide-y divide-[#E4EBF1] bg-white">
                     {pagedEvents.map((evt) => {
                       const selected = drawerEvent?.id === evt.id;
                       return (
@@ -246,15 +247,15 @@ export const DisasterEventsPage: React.FC = () => {
                             setDrawerEvent(evt);
                             setSelectedEventId(evt.id);
                           }}
-                          className={`cursor-pointer transition-colors hover:bg-[#20324A] ${
-                            selected ? 'bg-[#20324A]' : ''
+                          className={`cursor-pointer transition-colors hover:bg-[#F1F5F8] ${
+                            selected ? 'bg-[#E8F3F4]/70' : ''
                           }`}
                         >
-                          <td className="px-4 py-2.5 font-mono-tabular text-[11px] font-medium text-[#38BDF8] whitespace-nowrap">
+                          <td className="px-4 py-2.5 font-mono-tabular text-[11px] font-semibold text-[#168A96] whitespace-nowrap">
                             {evt.id}
                           </td>
                           <td className="px-3 py-2.5 whitespace-nowrap">
-                            <span className="inline-flex items-center gap-1.5 text-[11px] text-[#F8FAFC]">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#172B3D]">
                               <span
                                 className="h-2 w-2 rounded-full"
                                 style={{ backgroundColor: DISASTER_STYLES[evt.category].color }}
@@ -264,8 +265,8 @@ export const DisasterEventsPage: React.FC = () => {
                             </span>
                           </td>
                           <td className="px-3 py-2.5 max-w-[320px]">
-                            <div className="truncate font-medium text-[#F8FAFC]">{evt.title}</div>
-                            <div className="truncate text-[11px] text-[#7C8BA1]">{evt.locationName}</div>
+                            <div className="truncate font-semibold text-[#172B3D]">{evt.title}</div>
+                            <div className="truncate text-[11px] text-[#63778A]">{evt.locationName}</div>
                           </td>
                           <td className="px-3 py-2.5 whitespace-nowrap">
                             <RegionCodeChip code={evt.regionCode} />
@@ -277,11 +278,11 @@ export const DisasterEventsPage: React.FC = () => {
                             <DataClassBadge dataClass={evt.dataClass} />
                           </td>
                           {showSourceCol && (
-                            <td className="px-3 py-2.5 max-w-[180px] truncate text-[11px] text-[#A7B4C7]">
+                            <td className="px-3 py-2.5 max-w-[180px] truncate text-[11px] text-[#63778A]">
                               {evt.source}
                             </td>
                           )}
-                          <td className="px-4 py-2.5 text-right font-mono-tabular text-[11px] text-[#A7B4C7] whitespace-nowrap">
+                          <td className="px-4 py-2.5 text-right font-mono-tabular text-[11px] text-[#63778A] whitespace-nowrap">
                             {formatTimestampCompact(evt.timestamp)}
                           </td>
                         </tr>
@@ -291,7 +292,7 @@ export const DisasterEventsPage: React.FC = () => {
                 </table>
               </div>
 
-              <div className="flex items-center justify-between border-t border-[#293B52] bg-[#111C2E] px-4 py-2.5 text-[12px] text-[#A7B4C7]">
+              <div className="flex items-center justify-between border-t border-[#E4EBF1] bg-[#EAF0F5]/65 px-4 py-2.5 text-[12px] text-[#63778A]">
                 <span>
                   Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, visibleEvents.length)} of{' '}
                   {visibleEvents.length}
@@ -302,11 +303,11 @@ export const DisasterEventsPage: React.FC = () => {
                     disabled={page <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                     aria-label="Previous events page"
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#293B52] bg-[#17243A] text-[#F8FAFC] disabled:opacity-40 hover:border-[#38BDF8]"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-[#D5E0E8] bg-white text-[#172B3D] disabled:opacity-40 hover:border-[#168A96]"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
                   </button>
-                  <span className="px-2 font-mono-tabular text-[11px]">
+                  <span className="px-2 font-mono-tabular text-[11px] font-semibold text-[#172B3D]">
                     {page} / {totalPages}
                   </span>
                   <button
@@ -314,7 +315,7 @@ export const DisasterEventsPage: React.FC = () => {
                     disabled={page >= totalPages}
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                     aria-label="Next events page"
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#293B52] bg-[#17243A] text-[#F8FAFC] disabled:opacity-40 hover:border-[#38BDF8]"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-[#D5E0E8] bg-white text-[#172B3D] disabled:opacity-40 hover:border-[#168A96]"
                   >
                     <ChevronRight className="h-3.5 w-3.5" />
                   </button>
@@ -327,8 +328,8 @@ export const DisasterEventsPage: React.FC = () => {
         {/* Glass Detail Drawer */}
         {drawerEvent && (
           <AuthorityGlassPanel className="flex w-full shrink-0 flex-col overflow-hidden lg:w-[380px]">
-            <div className="flex items-center justify-between border-b border-[rgba(148,163,184,0.16)] px-4 py-3">
-              <span className="font-mono-tabular text-[12px] font-semibold text-[#38BDF8]">
+            <div className="flex items-center justify-between border-b border-[#E4EBF1] bg-white px-4 py-3">
+              <span className="font-mono-tabular text-[12px] font-semibold text-[#168A96]">
                 {drawerEvent.id}
               </span>
               <div className="flex items-center gap-2">
@@ -337,7 +338,7 @@ export const DisasterEventsPage: React.FC = () => {
                   type="button"
                   onClick={() => setDrawerEvent(null)}
                   aria-label="Close event drawer"
-                  className="rounded-md p-1 text-[#A7B4C7] hover:bg-[#20324A] hover:text-[#F8FAFC]"
+                  className="rounded-[6px] p-1 text-[#8293A3] hover:bg-[#EAF0F5] hover:text-[#172B3D]"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -350,62 +351,62 @@ export const DisasterEventsPage: React.FC = () => {
                   <RegionCodeChip code={drawerEvent.regionCode} name={drawerEvent.regionName} />
                   <SeverityTag severity={drawerEvent.severity} />
                 </div>
-                <h3 className="mt-2.5 font-display text-[16px] font-semibold text-[#F8FAFC]">
+                <h3 className="mt-2.5 font-display text-[16px] font-semibold text-[#172B3D]">
                   {drawerEvent.title}
                 </h3>
-                <p className="mt-1 text-[12px] text-[#A7B4C7]">{drawerEvent.locationName}</p>
+                <p className="mt-1 text-[12px] text-[#63778A]">{drawerEvent.locationName}</p>
               </div>
 
-              <div className="rounded-lg border border-[#293B52] bg-[#111C2E] p-3 font-mono-tabular text-[11px] space-y-1.5">
+              <div className="rounded-[10px] border border-[#D5E0E8] bg-[#F1F5F8] p-3 font-mono-tabular text-[11px] space-y-1.5">
                 <div className="flex justify-between">
-                  <span className="text-[#7C8BA1]">Coordinates</span>
-                  <span className="text-[#38BDF8]">{formatCoords(drawerEvent.lat, drawerEvent.lon)}</span>
+                  <span className="text-[#8293A3]">Coordinates</span>
+                  <span className="font-semibold text-[#3678B8]">{formatCoords(drawerEvent.lat, drawerEvent.lon)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#7C8BA1]">Observed</span>
-                  <span className="text-[#F8FAFC]">{formatTimestampCompact(drawerEvent.timestamp)}</span>
+                  <span className="text-[#8293A3]">Observed</span>
+                  <span className="text-[#172B3D]">{formatTimestampCompact(drawerEvent.timestamp)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#7C8BA1]">Retrieved</span>
-                  <span className="text-[#F8FAFC]">{formatTimestampCompact(drawerEvent.retrievedAt)}</span>
+                  <span className="text-[#8293A3]">Retrieved</span>
+                  <span className="text-[#172B3D]">{formatTimestampCompact(drawerEvent.retrievedAt)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#7C8BA1]">Validation</span>
-                  <span className="text-[#2DD4BF]">{drawerEvent.validationStatus}</span>
+                  <span className="text-[#8293A3]">Validation</span>
+                  <span className="font-semibold text-[#329779]">{drawerEvent.validationStatus}</span>
                 </div>
                 {drawerEvent.magnitudeOrIntensity && (
                   <div className="flex justify-between">
-                    <span className="text-[#7C8BA1]">Intensity</span>
-                    <span className="text-[#F59E0B]">{drawerEvent.magnitudeOrIntensity}</span>
+                    <span className="text-[#8293A3]">Intensity</span>
+                    <span className="font-semibold text-[#D69A3B]">{drawerEvent.magnitudeOrIntensity}</span>
                   </div>
                 )}
               </div>
 
               <div>
-                <div className="mb-1 text-[11px] font-semibold text-[#A7B4C7]">Situation Summary</div>
-                <p className="text-[12px] leading-relaxed text-[#F8FAFC]">{drawerEvent.description}</p>
+                <div className="mb-1 text-[11px] font-semibold text-[#63778A]">Situation Summary</div>
+                <p className="text-[12px] leading-relaxed text-[#172B3D]">{drawerEvent.description}</p>
               </div>
 
               {drawerEvent.uncertaintyNote && (
-                <div className="rounded-lg border border-[#F59E0B]/40 bg-[#F59E0B]/10 p-2.5 text-[11px] text-[#F59E0B]">
+                <div className="rounded-[10px] border border-[#EED6AA] bg-[#FBF3E5] p-2.5 text-[11px] text-[#172B3D]">
                   {drawerEvent.uncertaintyNote}
                 </div>
               )}
 
               <div>
-                <div className="mb-1.5 text-[11px] font-semibold text-[#A7B4C7]">
+                <div className="mb-1.5 text-[11px] font-semibold text-[#63778A]">
                   Provenance &amp; Linked Records
                 </div>
-                <div className="text-[11px] text-[#7C8BA1]">Source: {drawerEvent.source}</div>
+                <div className="text-[11px] text-[#8293A3]">Source: {drawerEvent.source}</div>
                 <div className="mt-2 space-y-1.5">
                   {alerts
                     .filter((a) => a.eventId === drawerEvent.id)
                     .map((a) => (
                       <div
                         key={a.id}
-                        className="rounded-lg border border-[#293B52] bg-[#111C2E] p-2.5 text-[11px]"
+                        className="rounded-[8px] border border-[#D5E0E8] bg-[#F1F5F8] p-2.5 text-[11px]"
                       >
-                        <span className="font-mono-tabular font-semibold text-[#F97316]">{a.id}</span> ·{' '}
+                        <span className="font-mono-tabular font-semibold text-[#D69A3B]">{a.id}</span> ·{' '}
                         {a.title}
                       </div>
                     ))}
@@ -414,9 +415,9 @@ export const DisasterEventsPage: React.FC = () => {
                     .map((i) => (
                       <div
                         key={i.id}
-                        className="rounded-lg border border-[#293B52] bg-[#111C2E] p-2.5 text-[11px]"
+                        className="rounded-[8px] border border-[#D5E0E8] bg-[#F1F5F8] p-2.5 text-[11px]"
                       >
-                        <span className="font-mono-tabular font-semibold text-[#38BDF8]">{i.id}</span> ·{' '}
+                        <span className="font-mono-tabular font-semibold text-[#3678B8]">{i.id}</span> ·{' '}
                         {i.title}
                       </div>
                     ))}

@@ -57,8 +57,9 @@ export const RescueTeamsPage: React.FC = () => {
   const isAuthority = canPerformAuthorityAction(userRole);
 
   return (
-    <div className="mx-auto flex max-w-[1600px] flex-col gap-4 p-5 sm:p-6">
+    <div className="mx-auto flex max-w-[1600px] flex-col gap-5 bg-[#F1F5F8] p-5 text-[#172B3D] sm:p-6">
       <AuthorityPageHeader
+        eyebrow="FIELD FORCE DISPATCH"
         title="Rescue Teams Operations"
         subtitle="3-column unit directory, staging locations & assignment workflow · No fabricated live telemetry"
         regionCode={region.code}
@@ -71,13 +72,13 @@ export const RescueTeamsPage: React.FC = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Filter callsign or specialization..."
-              className="h-9 rounded-lg border border-[#293B52] bg-[#17243A] px-3 text-[12px] text-[#F8FAFC] placeholder-[#7C8BA1]"
+              className="h-9 rounded-[8px] border border-[#D5E0E8] bg-white px-3 text-[12px] text-[#172B3D] placeholder-[#8293A3] focus:border-[#168A96] focus:outline-none"
             />
             <select
               aria-label="Filter team availability"
               value={availFilter}
               onChange={(e) => setAvailFilter(e.target.value as 'ALL' | RescueTeam['availability'])}
-              className="h-9 rounded-lg border border-[#293B52] bg-[#17243A] px-3 text-[12px] text-[#F8FAFC]"
+              className="h-9 rounded-[8px] border border-[#D5E0E8] bg-white px-3 text-[12px] text-[#172B3D] focus:border-[#168A96] focus:outline-none"
             >
               <option value="ALL">All Readiness ({rescueTeams.length})</option>
               <option value="AVAILABLE">AVAILABLE</option>
@@ -95,35 +96,35 @@ export const RescueTeamsPage: React.FC = () => {
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           {/* LEFT: Team Directory */}
           <AuthoritySurface className="flex h-[560px] flex-col overflow-hidden lg:col-span-3">
-            <PanelHeader title="Team Directory" count={visibleTeams.length} />
-            <div className="flex-1 divide-y divide-[#293B52] overflow-y-auto">
+            <PanelHeader title="Team Directory" count={visibleTeams.length} accentColor="#329779" />
+            <div className="flex-1 divide-y divide-[#E4EBF1] overflow-y-auto">
               {visibleTeams.map((team) => (
                 <button
                   key={team.id}
                   type="button"
                   onClick={() => setSelectedId(team.id)}
                   className={cn(
-                    'w-full p-3.5 text-left transition-colors hover:bg-[#20324A]/65',
-                    selectedTeam?.id === team.id && 'bg-[#20324A]'
+                    'w-full p-3.5 text-left transition-colors hover:bg-[#F1F5F8]',
+                    selectedTeam?.id === team.id && 'bg-[#E8F3F4]/70 border-l-2 border-l-[#168A96]'
                   )}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-mono-tabular text-[12px] font-semibold text-[#38BDF8]">
+                    <span className="font-mono-tabular text-[12px] font-semibold text-[#168A96]">
                       {team.callsign}
                     </span>
                     <span
                       className={cn(
-                        'rounded-md border px-1.5 py-0.5 font-mono-tabular text-[10px] font-semibold',
-                        team.availability === 'AVAILABLE' && 'border-[#22C55E]/40 bg-[#22C55E]/15 text-[#22C55E]',
-                        team.availability === 'DEPLOYED' && 'border-[#38BDF8]/40 bg-[#38BDF8]/15 text-[#38BDF8]',
-                        team.availability === 'STANDBY' && 'border-[#F59E0B]/40 bg-[#F59E0B]/15 text-[#FBBF24]'
+                        'rounded-[6px] border px-1.5 py-0.5 font-mono-tabular text-[10px] font-semibold',
+                        team.availability === 'AVAILABLE' && 'border-[#BCE2D3] bg-[#E8F4EF] text-[#329779]',
+                        team.availability === 'DEPLOYED' && 'border-[#C1D8EE] bg-[#EAF2FA] text-[#3678B8]',
+                        team.availability === 'STANDBY' && 'border-[#EED6AA] bg-[#FBF3E5] text-[#D69A3B]'
                       )}
                     >
                       {team.availability}
                     </span>
                   </div>
-                  <div className="mt-1 text-[12px] font-medium text-[#F8FAFC]">{team.specialization}</div>
-                  <div className="mt-1 flex items-center justify-between text-[11px] text-[#A7B4C7]">
+                  <div className="mt-1 text-[12px] font-semibold text-[#172B3D]">{team.specialization}</div>
+                  <div className="mt-1 flex items-center justify-between text-[11px] text-[#63778A]">
                     <span>{team.agency} ({team.regionCode})</span>
                     <span>
                       {team.lastKnownPosition.trackingAvailable ? 'Check-in OK' : 'NO TRACKING'}
@@ -150,44 +151,45 @@ export const RescueTeamsPage: React.FC = () => {
             <AuthoritySurface className="flex h-[560px] flex-col overflow-hidden lg:col-span-4">
               <PanelHeader
                 title={selectedTeam.callsign}
+                accentColor="#329779"
                 rightSlot={<DataClassBadge dataClass={selectedTeam.dataClass} />}
               />
               <div className="flex-1 overflow-y-auto p-4 space-y-4 text-[13px]">
                 <div className="flex items-center justify-between">
                   <RegionCodeChip code={selectedTeam.regionCode} name={selectedTeam.baseLocation} />
-                  <span className="font-mono-tabular text-[11px] text-[#38BDF8]">
+                  <span className="font-mono-tabular text-[11px] font-semibold text-[#3678B8]">
                     {selectedTeam.agency}
                   </span>
                 </div>
 
-                <div className="rounded-xl border border-[#293B52] bg-[#111C2E] p-3.5 font-mono-tabular text-[11px] space-y-1.5">
+                <div className="rounded-[12px] border border-[#D5E0E8] bg-[#F1F5F8] p-3.5 font-mono-tabular text-[11px] space-y-1.5">
                   <div className="flex justify-between">
-                    <span className="text-[#7C8BA1]">Team ID</span>
-                    <span className="text-[#F8FAFC]">{selectedTeam.id}</span>
+                    <span className="text-[#8293A3]">Team ID</span>
+                    <span className="font-semibold text-[#172B3D]">{selectedTeam.id}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#7C8BA1]">Telemetry Status</span>
-                    <span className={selectedTeam.lastKnownPosition.trackingAvailable ? 'text-[#2DD4BF]' : 'text-[#FBBF24]'}>
+                    <span className="text-[#8293A3]">Telemetry Status</span>
+                    <span className={selectedTeam.lastKnownPosition.trackingAvailable ? 'font-semibold text-[#329779]' : 'font-semibold text-[#D69A3B]'}>
                       {selectedTeam.lastKnownPosition.trackingAvailable ? 'LAST KNOWN POSITION' : 'NO LIVE TRACKING'}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#7C8BA1]">Coordinates</span>
-                    <span className="text-[#38BDF8]">
+                    <span className="text-[#8293A3]">Coordinates</span>
+                    <span className="font-semibold text-[#3678B8]">
                       {formatCoords(selectedTeam.lastKnownPosition.lat, selectedTeam.lastKnownPosition.lon)}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#7C8BA1]">Last Check-In</span>
-                    <span className="text-[#F8FAFC]">
+                    <span className="text-[#8293A3]">Last Check-In</span>
+                    <span className="text-[#172B3D]">
                       {selectedTeam.lastKnownPosition.timestamp
                         ? formatTimestampCompact(selectedTeam.lastKnownPosition.timestamp)
                         : 'Unavailable'}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#7C8BA1]">Current Assignment</span>
-                    <span className="text-[#2DD4BF]">{selectedTeam.currentAssignmentId || 'None'}</span>
+                    <span className="text-[#8293A3]">Current Assignment</span>
+                    <span className="font-semibold text-[#168A96]">{selectedTeam.currentAssignmentId || 'None'}</span>
                   </div>
                 </div>
 
@@ -198,7 +200,7 @@ export const RescueTeamsPage: React.FC = () => {
                     {selectedTeam.equipment.map((eq) => (
                       <span
                         key={eq}
-                        className="rounded-md border border-[#293B52] bg-[#111C2E] px-2.5 py-1 text-[11px] text-[#F8FAFC]"
+                        className="rounded-[6px] border border-[#D5E0E8] bg-[#EAF0F5] px-2.5 py-1 text-[11px] font-medium text-[#172B3D]"
                       >
                         {eq}
                       </span>
@@ -207,7 +209,7 @@ export const RescueTeamsPage: React.FC = () => {
                 </div>
 
                 {/* Authority Availability & Assignment Controls */}
-                <div className="rounded-xl border border-[#293B52] bg-[#111C2E] p-3.5 space-y-3">
+                <div className="rounded-[12px] border border-[#D5E0E8] bg-[#F1F5F8] p-3.5 space-y-3">
                   <div className="aegis-label">Assignment &amp; Readiness Controls</div>
                   {isAuthority ? (
                     <>
@@ -216,7 +218,7 @@ export const RescueTeamsPage: React.FC = () => {
                           aria-label="Assign incident to team"
                           value={assignIncidentId}
                           onChange={(e) => setAssignIncidentId(e.target.value)}
-                          className="h-9 flex-1 rounded-lg border border-[#293B52] bg-[#0B1220] px-2 text-[12px] text-[#F8FAFC]"
+                          className="h-9 flex-1 rounded-[8px] border border-[#D5E0E8] bg-white px-2 text-[12px] text-[#172B3D] focus:border-[#168A96] focus:outline-none"
                         >
                           {incidents.map((inc) => (
                             <option key={inc.id} value={inc.id}>
@@ -248,10 +250,10 @@ export const RescueTeamsPage: React.FC = () => {
                               setPendingUpdate({ teamId: selectedTeam.id, availability: av })
                             }
                             className={cn(
-                              'flex-1 rounded-lg border py-1.5 font-mono-tabular text-[10px]',
+                              'flex-1 rounded-[8px] border py-1.5 font-mono-tabular text-[10px] font-semibold transition-colors',
                               selectedTeam.availability === av
-                                ? 'border-[#2DD4BF]/50 bg-[#2DD4BF]/15 text-[#2DD4BF]'
-                                : 'border-[#293B52] bg-[#17243A] text-[#A7B4C7] hover:border-[#38BDF8]'
+                                ? 'border-[#BCE2D3] bg-[#E8F4EF] text-[#329779]'
+                                : 'border-[#D5E0E8] bg-white text-[#63778A] hover:border-[#168A96] hover:text-[#172B3D]'
                             )}
                           >
                             {av}
@@ -260,7 +262,7 @@ export const RescueTeamsPage: React.FC = () => {
                       </div>
                     </>
                   ) : (
-                    <div className="flex items-center gap-2 text-[11px] text-[#F59E0B]">
+                    <div className="flex items-center gap-2 text-[11px] text-[#D69A3B]">
                       <ShieldAlert className="h-4 w-4 shrink-0" />
                       <span>Authority role required for unit assignment.</span>
                     </div>
@@ -275,8 +277,8 @@ export const RescueTeamsPage: React.FC = () => {
                   <Navigation className="h-3.5 w-3.5" />
                   <span>Compute Route To Incident</span>
                 </button>
-                <p className="flex items-center gap-1.5 text-[11px] text-[#7C8BA1]">
-                  <Radio className="h-3.5 w-3.5 text-[#F59E0B]" />
+                <p className="flex items-center gap-1.5 text-[11px] text-[#8293A3]">
+                  <Radio className="h-3.5 w-3.5 text-[#D69A3B]" />
                   <span>Staging coordinates used; live vehicle GPS is not simulated.</span>
                 </p>
               </div>

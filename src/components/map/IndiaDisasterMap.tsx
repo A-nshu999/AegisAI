@@ -313,7 +313,7 @@ export const IndiaDisasterMap: React.FC<IndiaDisasterMapProps> = ({
   return (
     <div
       className={cn(
-        'relative flex flex-col overflow-hidden rounded-xl border border-[#293B52] bg-[#0B1220] shadow-lg',
+        'relative flex flex-col overflow-hidden rounded-[14px] border border-[#D5E0E8] bg-white shadow-[0_1px_3px_rgba(23,43,61,0.06)]',
         fullscreen ? 'fixed inset-3 z-[1900]' : heightClass
       )}
     >
@@ -591,19 +591,19 @@ export const IndiaDisasterMap: React.FC<IndiaDisasterMapProps> = ({
         {/* Faint Graticule Overlay (pointer-events-none) */}
         <div className="aegis-graticule pointer-events-none absolute inset-0 z-[400]" />
 
-        {/* Top-Right Floating Glass Overlay Controls */}
+        {/* Top-Right Floating Map Controls */}
         <div className="absolute right-3 top-3 z-[900] flex items-center gap-1.5">
-          {/* Basemap Switcher: Tactical Navy vs Satellite Imagery */}
-          <div className="glass-dark flex h-8 overflow-hidden rounded-lg font-mono-tabular text-[11px]">
+          {/* Basemap Switcher: Map vs Satellite Imagery */}
+          <div className="flex h-8 overflow-hidden rounded-[8px] border border-[#D5E0E8] bg-white/95 font-mono-tabular text-[11px] shadow-[0_2px_8px_rgba(23,43,61,0.12)] backdrop-blur-sm">
             <button
               type="button"
               onClick={() => setBasemap('NAVY')}
-              title="Tactical Dark Navy Map"
+              title="Base Vector Map"
               className={cn(
                 'px-2.5 transition-colors',
                 basemap === 'NAVY'
-                  ? 'bg-[#38BDF8]/20 text-[#38BDF8] font-semibold'
-                  : 'text-[#A7B4C7] hover:text-[#F8FAFC]'
+                  ? 'bg-[#168A96] text-white font-semibold'
+                  : 'text-[#63778A] hover:bg-[#EAF0F5] hover:text-[#172B3D]'
               )}
             >
               MAP
@@ -613,10 +613,10 @@ export const IndiaDisasterMap: React.FC<IndiaDisasterMapProps> = ({
               onClick={() => setBasemap('SATELLITE')}
               title="Satellite Imagery View"
               className={cn(
-                'flex items-center gap-1 border-l border-[#293B52] px-2.5 transition-colors',
+                'flex items-center gap-1 border-l border-[#E4EBF1] px-2.5 transition-colors',
                 basemap === 'SATELLITE'
-                  ? 'bg-[#38BDF8]/20 text-[#38BDF8] font-semibold'
-                  : 'text-[#A7B4C7] hover:text-[#F8FAFC]'
+                  ? 'bg-[#168A96] text-white font-semibold'
+                  : 'text-[#63778A] hover:bg-[#EAF0F5] hover:text-[#172B3D]'
               )}
             >
               <Satellite className="h-3.5 w-3.5" />
@@ -628,7 +628,7 @@ export const IndiaDisasterMap: React.FC<IndiaDisasterMapProps> = ({
             <button
               type="button"
               onClick={onResetRegion}
-              className="glass-dark flex h-8 items-center gap-1 rounded-lg px-2.5 font-mono-tabular text-[11px] text-[#38BDF8] hover:border-[#38BDF8]"
+              className="flex h-8 items-center gap-1 rounded-[8px] border border-[#D5E0E8] bg-white/95 px-2.5 font-mono-tabular text-[11px] font-semibold text-[#168A96] shadow-[0_2px_8px_rgba(23,43,61,0.12)] hover:border-[#168A96] hover:bg-white"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>INDIA</span>
@@ -641,7 +641,7 @@ export const IndiaDisasterMap: React.FC<IndiaDisasterMapProps> = ({
               handleFit();
             }}
             title="Fit map to active route or region bounds"
-            className="glass-dark flex h-8 items-center gap-1 rounded-lg px-2.5 font-mono-tabular text-[11px] text-[#F8FAFC] hover:border-[#38BDF8]"
+            className="flex h-8 items-center gap-1 rounded-[8px] border border-[#D5E0E8] bg-white/95 px-2.5 font-mono-tabular text-[11px] font-semibold text-[#172B3D] shadow-[0_2px_8px_rgba(23,43,61,0.12)] hover:border-[#168A96] hover:text-[#168A96]"
           >
             <Crosshair className="h-3.5 w-3.5" />
             <span>FIT</span>
@@ -653,16 +653,18 @@ export const IndiaDisasterMap: React.FC<IndiaDisasterMapProps> = ({
                 type="button"
                 onClick={() => setLayerDrawerOpen((v) => !v)}
                 className={cn(
-                  'glass-dark flex h-8 items-center gap-1 rounded-lg px-2.5 font-mono-tabular text-[11px] text-[#F8FAFC] hover:border-[#38BDF8]',
-                  layerDrawerOpen && 'border-[#38BDF8] text-[#38BDF8]'
+                  'flex h-8 items-center gap-1 rounded-[8px] border px-2.5 font-mono-tabular text-[11px] font-semibold shadow-[0_2px_8px_rgba(23,43,61,0.12)] transition-colors',
+                  layerDrawerOpen
+                    ? 'border-[#168A96] bg-[#168A96] text-white'
+                    : 'border-[#D5E0E8] bg-white/95 text-[#172B3D] hover:border-[#168A96] hover:text-[#168A96]'
                 )}
               >
                 <Layers className="h-3.5 w-3.5" />
                 <span>LAYERS</span>
               </button>
               {layerDrawerOpen && (
-                <div className="glass-dark absolute right-0 top-9 z-[1000] w-68 rounded-xl p-3">
-                  <div className="aegis-label mb-2 border-b border-[#293B52] pb-1.5">
+                <div className="absolute right-0 top-9 z-[1000] w-68 rounded-[12px] border border-[#D5E0E8] bg-white p-3 shadow-[0_14px_34px_rgba(23,43,61,0.16)]">
+                  <div className="aegis-label mb-2 border-b border-[#E4EBF1] pb-1.5">
                     GIS Layer Control
                   </div>
                   <div className="space-y-1 text-[12px]">
@@ -684,8 +686,8 @@ export const IndiaDisasterMap: React.FC<IndiaDisasterMapProps> = ({
                       <label
                         key={key}
                         className={cn(
-                          'flex items-center justify-between rounded-md px-2 py-1',
-                          connected ? 'cursor-pointer hover:bg-[#20324A]/70' : 'opacity-55 cursor-not-allowed'
+                          'flex items-center justify-between rounded-[6px] px-2 py-1',
+                          connected ? 'cursor-pointer hover:bg-[#EAF0F5]' : 'opacity-55 cursor-not-allowed'
                         )}
                       >
                         <span className="flex items-center gap-2">
@@ -696,12 +698,12 @@ export const IndiaDisasterMap: React.FC<IndiaDisasterMapProps> = ({
                             onChange={() =>
                               setLayers((prev) => ({ ...prev, [key]: !prev[key] }))
                             }
-                            className="accent-[#38BDF8]"
+                            className="accent-[#168A96]"
                           />
-                          <span className="text-[#F8FAFC]">{label}</span>
+                          <span className="text-[#172B3D]">{label}</span>
                         </span>
                         {!connected && (
-                          <span className="rounded border border-[#293B52] px-1.5 py-0.5 font-mono-tabular text-[9px] text-[#A7B4C7]">
+                          <span className="rounded border border-[#D5E0E8] bg-[#EAF0F5] px-1.5 py-0.5 font-mono-tabular text-[9px] text-[#8293A3]">
                             UNAVAILABLE
                           </span>
                         )}
@@ -717,24 +719,24 @@ export const IndiaDisasterMap: React.FC<IndiaDisasterMapProps> = ({
             type="button"
             onClick={() => setFullscreen((v) => !v)}
             aria-label={fullscreen ? 'Exit fullscreen map' : 'Fullscreen map'}
-            className="glass-dark flex h-8 w-8 items-center justify-center rounded-lg text-[#F8FAFC] hover:border-[#38BDF8]"
+            className="flex h-8 w-8 items-center justify-center rounded-[8px] border border-[#D5E0E8] bg-white/95 text-[#172B3D] shadow-[0_2px_8px_rgba(23,43,61,0.12)] hover:border-[#168A96] hover:text-[#168A96]"
           >
             {fullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
           </button>
         </div>
 
-        {/* Bottom-Left Floating Glass Legend */}
+        {/* Bottom-Left Floating Map Legend */}
         {showLegend && (
           <div className="absolute bottom-3 left-3 z-[900] max-w-[270px]">
             <button
               type="button"
               onClick={() => setLegendExpanded((v) => !v)}
-              className="glass-dark rounded-lg px-2.5 py-1.5 font-display text-[11px] font-semibold tracking-wide text-[#F8FAFC] hover:border-[#38BDF8]"
+              className="rounded-[8px] border border-[#D5E0E8] bg-white/95 px-2.5 py-1.5 font-display text-[11px] font-semibold tracking-wide text-[#172B3D] shadow-[0_2px_8px_rgba(23,43,61,0.12)] hover:border-[#168A96]"
             >
               {legendExpanded ? 'Hide Map Legend ▾' : 'Map Legend ▸'}
             </button>
             {legendExpanded && (
-              <div className="glass-dark mt-1.5 max-h-60 w-68 overflow-y-auto rounded-xl p-3 text-[11px] space-y-2.5">
+              <div className="mt-1.5 max-h-60 w-68 overflow-y-auto rounded-[12px] border border-[#D5E0E8] bg-white p-3 text-[11px] shadow-[0_14px_34px_rgba(23,43,61,0.16)] space-y-2.5">
                 <div>
                   <div className="aegis-label text-[10px] mb-1">Severity Rings (Independent)</div>
                   <div className="grid grid-cols-2 gap-1">
@@ -756,7 +758,7 @@ export const IndiaDisasterMap: React.FC<IndiaDisasterMapProps> = ({
                   <div className="aegis-label text-[10px] mb-1">Hazard Categories</div>
                   <div className="grid grid-cols-2 gap-1">
                     {Object.values(DISASTER_STYLES).map((d) => (
-                      <div key={d.id} className="flex items-center gap-1.5 text-[#F8FAFC]">
+                      <div key={d.id} className="flex items-center gap-1.5 text-[#172B3D]">
                         <span
                           className="h-2.5 w-2.5 shrink-0 rounded-sm"
                           style={{ backgroundColor: d.color }}
@@ -773,24 +775,24 @@ export const IndiaDisasterMap: React.FC<IndiaDisasterMapProps> = ({
       </div>
 
       {/* Map Readout Footer Bar */}
-      <div className="flex h-7 shrink-0 items-center justify-between border-t border-[#293B52] bg-[#111C2E] px-3 font-mono-tabular text-[11px] text-[#A7B4C7]">
+      <div className="flex h-7 shrink-0 items-center justify-between border-t border-[#E4EBF1] bg-white px-3 font-mono-tabular text-[11px] text-[#63778A]">
         <div className="flex items-center gap-3">
           <span>
             CURSOR{' '}
-            <strong className="text-[#00E5FF]">
+            <strong className="text-[#168A96]">
               {cursor.lat.toFixed(4)}°N, {cursor.lon.toFixed(4)}°E
             </strong>
           </span>
           <span className="hidden sm:inline">
-            ZOOM <strong className="text-[#C3D3EC]">Z{zoom}</strong>
+            ZOOM <strong className="text-[#172B3D]">Z{zoom}</strong>
           </span>
           <span className="hidden md:inline-flex items-center gap-1">
-            SCALE <span className="inline-block h-[2px] w-8 bg-[#00E5FF]" />{' '}
-            <strong className="text-[#C3D3EC]">~{approxScaleKm} km</strong>
+            SCALE <span className="inline-block h-[2px] w-8 bg-[#168A96]" />{' '}
+            <strong className="text-[#172B3D]">~{approxScaleKm} km</strong>
           </span>
         </div>
         <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-1 text-[#2DE2B6]">
+          <span className="inline-flex items-center gap-1 font-semibold text-[#329779]">
             <span>▲ N</span>
           </span>
           <RegionCodeChip code={region.code} />

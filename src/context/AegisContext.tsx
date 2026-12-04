@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useAuth } from '@/context/AuthContext';
 import {
   DISASTER_CATEGORY_LIST,
   type DisasterCategory,
@@ -147,15 +148,18 @@ function getInitialDistrictId(regionId: string): string | null {
 }
 
 export const AegisProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { isAuthority } = useAuth();
   const [regionId, setRegionIdState] = useState<string>(getInitialRegionId);
   const [districtId, setDistrictIdState] = useState<string | null>(() =>
     getInitialDistrictId(getInitialRegionId())
   );
-  const [userRole, setUserRoleState] = useState<UserRole>(() => {
-    if (typeof window === 'undefined') return 'AUTHORITY_COORDINATOR';
-    const saved = window.localStorage.getItem(ROLE_STORAGE_KEY);
-    return saved === 'CITIZEN' ? 'CITIZEN' : 'AUTHORITY_COORDINATOR';
-  });
+  const [userRole, setUserRoleState] = useState<UserRole>(() =>
+    isAuthority ? 'AUTHORITY_COORDINATOR' : 'CITIZEN'
+  );
+
+  useEffect(() => {
+    setUserRoleState(isAuthority ? 'AUTHORITY_COORDINATOR' : 'CITIZEN');
+  }, [isAuthority]);
 
   const [incidents, setIncidents] = useState<IncidentReport[]>(DEMO_INCIDENTS);
   const [sosRequests, setSosRequests] = useState<SosRequest[]>(DEMO_SOS_REQUESTS);
@@ -227,12 +231,19 @@ export const AegisProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setRegionId(ALL_INDIA_REGION.id, null);
   }, [setRegionId]);
 
-  const setUserRole = useCallback((role: UserRole) => {
-    setUserRoleState(role);
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem(ROLE_STORAGE_KEY, role);
-    }
-  }, []);
+  const setUserRole = useCallback(
+    (role: UserRole) => {
+      // Only allow AUTHORITY_COORDINATOR if verified server-side session holds Authority clearance
+      if (role === 'AUTHORITY_COORDINATOR' && !isAuthority) {
+        return;
+      }
+      setUserRoleState(role);
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem(ROLE_STORAGE_KEY, role);
+      }
+    },
+    [isAuthority]
+  );
 
   // Global keyboard shortcut Cmd/Ctrl + K for Command Palette
   useEffect(() => {

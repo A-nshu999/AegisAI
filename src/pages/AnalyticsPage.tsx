@@ -12,7 +12,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { DISASTER_STYLES, SEVERITY_STYLES, type SeverityLevel } from '@/config/disasterStyles';
+import { DISASTER_STYLES, type SeverityLevel } from '@/config/disasterStyles';
 import { useAegis } from '@/context/AegisContext';
 import { AuthorityPageHeader, AuthoritySurface } from '@/components/authority/AuthorityPrimitives';
 import { DataClassBadge } from '@/components/ui/InstrumentPrimitives';
@@ -56,19 +56,26 @@ export const AnalyticsPage: React.FC = () => {
     for (const e of scopedEvents) {
       counts.set(e.category, (counts.get(e.category) || 0) + 1);
     }
-    return Array.from(counts.entries()).map(([cat, count]) => ({
+    const paletteCycle = ['#168A96', '#3678B8', '#7771B9', '#329779', '#D69A3B', '#D45C61'];
+    return Array.from(counts.entries()).map(([cat, count], index) => ({
       name: DISASTER_STYLES[cat as keyof typeof DISASTER_STYLES]?.shortLabel || cat,
       count,
-      color: DISASTER_STYLES[cat as keyof typeof DISASTER_STYLES]?.color || '#38BDF8',
+      color: paletteCycle[index % paletteCycle.length],
     }));
   }, [scopedEvents]);
 
   const severityData = useMemo(() => {
+    const severityColors: Record<SeverityLevel, string> = {
+      CRITICAL: '#D45C61',
+      HIGH: '#D69A3B',
+      MODERATE: '#3678B8',
+      LOW: '#329779',
+    };
     const levels: SeverityLevel[] = ['CRITICAL', 'HIGH', 'MODERATE', 'LOW'];
     return levels.map((lvl) => ({
       level: lvl,
       count: scopedEvents.filter((e) => e.severity === lvl).length,
-      color: SEVERITY_STYLES[lvl].color,
+      color: severityColors[lvl],
     }));
   }, [scopedEvents]);
 
@@ -117,17 +124,19 @@ export const AnalyticsPage: React.FC = () => {
   }, [scopedEvents, incidents]);
 
   const tooltipStyle = {
-    backgroundColor: '#111C2E',
-    border: '1px solid #293B52',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid #D5E0E8',
     borderRadius: '8px',
-    fontFamily: 'Inter',
+    fontFamily: 'Inter, sans-serif',
     fontSize: '12px',
-    color: '#F8FAFC',
+    color: '#172B3D',
+    boxShadow: '0 8px 24px rgba(23, 43, 61, 0.12)',
   };
 
   return (
-    <div className="min-h-full bg-[#0B1220] p-4 text-[#F8FAFC] sm:p-6 space-y-5">
+    <div className="min-h-full bg-[#F1F5F8] p-4 text-[#172B3D] sm:p-6 space-y-5">
       <AuthorityPageHeader
+        eyebrow="INTELLIGENCE & TELEMETRY"
         title="Disaster Intelligence & Analytical Metrics"
         subtitle="Derived from active telemetry & demo baseline records"
         regionCode={region.code}
@@ -139,7 +148,7 @@ export const AnalyticsPage: React.FC = () => {
               aria-label="Analytics time range"
               value={timeRange}
               onChange={(e) => setTimeRange(e.target.value as 'ALL' | '24H' | '7D' | '30D')}
-              className="h-9 rounded-lg border border-[#293B52] bg-[#111C2E] px-3 text-[12px] font-medium text-[#F8FAFC] focus:border-[#38BDF8] focus:outline-none"
+              className="h-8.5 rounded-[8px] border border-[#D5E0E8] bg-white px-3 text-[12px] font-medium text-[#172B3D] focus:border-[#168A96] focus:outline-none"
             >
               <option value="ALL">All Time</option>
               <option value="24H">Last 24 Hours</option>
@@ -149,63 +158,71 @@ export const AnalyticsPage: React.FC = () => {
             <button
               type="button"
               onClick={exportAnalyticsJson}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#293B52] bg-[#17243A] px-3 text-[12px] font-semibold text-[#F8FAFC] transition-colors hover:border-[#38BDF8] hover:bg-[#20324A]"
+              className="aegis-btn-secondary inline-flex h-8.5 items-center gap-1.5 px-3 text-[12px]"
             >
-              <Download className="h-3.5 w-3.5 text-[#38BDF8]" />
+              <Download className="h-3.5 w-3.5 text-[#168A96]" />
               <span>Export JSON</span>
             </button>
           </>
         }
       />
 
-      {/* Analytical Summary Cards */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {/* Analytical Summary Metrics */}
+      <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
         <AuthoritySurface className="p-4">
-          <div className="text-[12px] font-medium text-[#A7B4C7]">Total Tracked Events</div>
-          <div className="mt-1 font-display text-[26px] font-bold text-[#F8FAFC]">
+          <div className="font-mono-tabular text-[10px] font-semibold uppercase tracking-wider text-[#63778A]">
+            Total Tracked Events
+          </div>
+          <div className="mt-1.5 font-mono-tabular text-[26px] font-semibold text-[#172B3D]">
             {scopedEvents.length}
           </div>
-          <div className="mt-1 text-[11px] text-[#38BDF8]">
+          <div className="mt-1 text-[11px] font-medium text-[#3678B8]">
             {scopedEvents.filter((e) => e.dataClass === 'LIVE').length} live feeds · {timeRange}
           </div>
         </AuthoritySurface>
         <AuthoritySurface className="p-4">
-          <div className="text-[12px] font-medium text-[#A7B4C7]">Verified Incidents</div>
-          <div className="mt-1 font-display text-[26px] font-bold text-[#F8FAFC]">
+          <div className="font-mono-tabular text-[10px] font-semibold uppercase tracking-wider text-[#63778A]">
+            Verified Incidents
+          </div>
+          <div className="mt-1.5 font-mono-tabular text-[26px] font-semibold text-[#172B3D]">
             {incidents.filter((i) => i.verificationStatus === 'VERIFIED').length} / {incidents.length}
           </div>
-          <div className="mt-1 text-[11px] text-[#2DD4BF]">Workflow checked</div>
+          <div className="mt-1 text-[11px] font-medium text-[#329779]">Workflow checked</div>
         </AuthoritySurface>
         <AuthoritySurface className="p-4">
-          <div className="text-[12px] font-medium text-[#A7B4C7]">SOS Queue</div>
-          <div className="mt-1 font-display text-[26px] font-bold text-[#F8FAFC]">
+          <div className="font-mono-tabular text-[10px] font-semibold uppercase tracking-wider text-[#63778A]">
+            SOS Queue
+          </div>
+          <div className="mt-1.5 font-mono-tabular text-[26px] font-semibold text-[#172B3D]">
             {sosRequests.length}
           </div>
-          <div className="mt-1 text-[11px] text-[#EF4444]">
+          <div className="mt-1 text-[11px] font-medium text-[#D45C61]">
             {sosRequests.filter((s) => s.severity === 'CRITICAL').length} critical priority
           </div>
         </AuthoritySurface>
         <AuthoritySurface className="p-4">
-          <div className="text-[12px] font-medium text-[#A7B4C7]">Resource Depots</div>
-          <div className="mt-1 font-display text-[26px] font-bold text-[#F8FAFC]">
+          <div className="font-mono-tabular text-[10px] font-semibold uppercase tracking-wider text-[#63778A]">
+            Resource Depots
+          </div>
+          <div className="mt-1.5 font-mono-tabular text-[26px] font-semibold text-[#172B3D]">
             {resources.length}
           </div>
-          <div className="mt-1 text-[11px] text-[#7C8BA1]">7 categories tracked</div>
+          <div className="mt-1 text-[11px] font-medium text-[#7771B9]">7 categories tracked</div>
         </AuthoritySurface>
       </div>
 
-      {/* Charts Grid — ZERO gradients */}
+      {/* Charts Grid */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <AuthoritySurface className="p-5">
-          <h2 className="font-display text-[15px] font-semibold text-[#F8FAFC]">
+          <h2 className="font-display text-[14px] font-semibold text-[#172B3D]">
             Hazard Frequency by Category
           </h2>
           <div className="mt-3 h-[250px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={categoryData}>
-                <CartesianGrid stroke="#293B52" vertical={false} />
-                <XAxis dataKey="name" tick={{ fill: '#A7B4C7', fontSize: 11 }} stroke="#293B52" />
-                <YAxis allowDecimals={false} tick={{ fill: '#A7B4C7', fontSize: 11 }} stroke="#293B52" />
+                <CartesianGrid stroke="#E4EBF1" vertical={false} />
+                <XAxis dataKey="name" tick={{ fill: '#63778A', fontSize: 11 }} stroke="#D5E0E8" />
+                <YAxis allowDecimals={false} tick={{ fill: '#63778A', fontSize: 11 }} stroke="#D5E0E8" />
                 <Tooltip contentStyle={tooltipStyle} />
                 <Bar dataKey="count" name="Events" radius={[4, 4, 0, 0]}>
                   {categoryData.map((entry) => (
@@ -218,15 +235,15 @@ export const AnalyticsPage: React.FC = () => {
         </AuthoritySurface>
 
         <AuthoritySurface className="p-5">
-          <h2 className="font-display text-[15px] font-semibold text-[#F8FAFC]">
+          <h2 className="font-display text-[14px] font-semibold text-[#172B3D]">
             Severity Distribution
           </h2>
           <div className="mt-3 h-[250px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={severityData}>
-                <CartesianGrid stroke="#293B52" vertical={false} />
-                <XAxis dataKey="level" tick={{ fill: '#A7B4C7', fontSize: 11 }} stroke="#293B52" />
-                <YAxis allowDecimals={false} tick={{ fill: '#A7B4C7', fontSize: 11 }} stroke="#293B52" />
+                <CartesianGrid stroke="#E4EBF1" vertical={false} />
+                <XAxis dataKey="level" tick={{ fill: '#63778A', fontSize: 11 }} stroke="#D5E0E8" />
+                <YAxis allowDecimals={false} tick={{ fill: '#63778A', fontSize: 11 }} stroke="#D5E0E8" />
                 <Tooltip contentStyle={tooltipStyle} />
                 <Bar dataKey="count" name="Count" radius={[4, 4, 0, 0]}>
                   {severityData.map((entry) => (
@@ -239,32 +256,32 @@ export const AnalyticsPage: React.FC = () => {
         </AuthoritySurface>
 
         <AuthoritySurface className="p-5">
-          <h2 className="font-display text-[15px] font-semibold text-[#F8FAFC]">
+          <h2 className="font-display text-[14px] font-semibold text-[#172B3D]">
             Temporal Event &amp; Incident Profile
           </h2>
           <div className="mt-3 h-[250px]">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={timelineData}>
-                <CartesianGrid stroke="#293B52" />
-                <XAxis dataKey="window" tick={{ fill: '#A7B4C7', fontSize: 11 }} stroke="#293B52" />
-                <YAxis allowDecimals={false} tick={{ fill: '#A7B4C7', fontSize: 11 }} stroke="#293B52" />
+                <CartesianGrid stroke="#E4EBF1" />
+                <XAxis dataKey="window" tick={{ fill: '#63778A', fontSize: 11 }} stroke="#D5E0E8" />
+                <YAxis allowDecimals={false} tick={{ fill: '#63778A', fontSize: 11 }} stroke="#D5E0E8" />
                 <Tooltip contentStyle={tooltipStyle} />
                 <Area
                   type="monotone"
                   dataKey="events"
                   name="Disaster Events"
-                  stroke="#38BDF8"
-                  fill="#38BDF8"
-                  fillOpacity={0.18}
+                  stroke="#3678B8"
+                  fill="#3678B8"
+                  fillOpacity={0.14}
                   strokeWidth={2}
                 />
                 <Area
                   type="monotone"
                   dataKey="incidents"
                   name="Incidents"
-                  stroke="#2DD4BF"
-                  fill="#2DD4BF"
-                  fillOpacity={0.15}
+                  stroke="#168A96"
+                  fill="#168A96"
+                  fillOpacity={0.14}
                   strokeWidth={2}
                 />
               </AreaChart>
@@ -273,24 +290,24 @@ export const AnalyticsPage: React.FC = () => {
         </AuthoritySurface>
 
         <AuthoritySurface className="p-5">
-          <h2 className="font-display text-[15px] font-semibold text-[#F8FAFC]">
+          <h2 className="font-display text-[14px] font-semibold text-[#172B3D]">
             State-Wise Events &amp; Depot Allocation %
           </h2>
           <div className="mt-3 h-[250px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={stateDistribution.length > 1 ? stateDistribution : resourceUtilization}>
-                <CartesianGrid stroke="#293B52" vertical={false} />
+                <CartesianGrid stroke="#E4EBF1" vertical={false} />
                 <XAxis
                   dataKey={stateDistribution.length > 1 ? 'code' : 'name'}
-                  tick={{ fill: '#A7B4C7', fontSize: 11 }}
-                  stroke="#293B52"
+                  tick={{ fill: '#63778A', fontSize: 11 }}
+                  stroke="#D5E0E8"
                 />
-                <YAxis allowDecimals={false} tick={{ fill: '#A7B4C7', fontSize: 11 }} stroke="#293B52" />
+                <YAxis allowDecimals={false} tick={{ fill: '#63778A', fontSize: 11 }} stroke="#D5E0E8" />
                 <Tooltip contentStyle={tooltipStyle} />
                 <Bar
                   dataKey={stateDistribution.length > 1 ? 'events' : 'allocatedPct'}
                   name={stateDistribution.length > 1 ? 'Events' : 'Allocated %'}
-                  fill="#38BDF8"
+                  fill="#7771B9"
                   radius={[4, 4, 0, 0]}
                 />
               </BarChart>

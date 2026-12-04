@@ -73,8 +73,9 @@ export const SituationReportsPage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto flex max-w-[1600px] flex-col gap-4 p-5 sm:p-6">
+    <div className="mx-auto flex max-w-[1600px] flex-col gap-5 bg-[#F1F5F8] p-5 text-[#172B3D] sm:p-6">
       <AuthorityPageHeader
+        eyebrow="INTELLIGENCE REPORTING"
         title="Situation Reports & Bulletins"
         subtitle="Structured operational summaries preserving timestamps, data provenance, and explicit gaps"
         regionCode={region.code}
@@ -91,29 +92,29 @@ export const SituationReportsPage: React.FC = () => {
         }
       />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* LEFT: Report Directory */}
         <AuthoritySurface className="flex h-[580px] flex-col overflow-hidden lg:col-span-4">
-          <PanelHeader title="Report Directory" count={situationReports.length} />
-          <div className="flex-1 divide-y divide-[#293B52] overflow-y-auto">
+          <PanelHeader title="Report Directory" count={situationReports.length} accentColor="#7771B9" />
+          <div className="flex-1 divide-y divide-[#E4EBF1] overflow-y-auto">
             {situationReports.map((rep) => (
               <button
                 key={rep.id}
                 type="button"
                 onClick={() => setSelectedId(rep.id)}
                 className={cn(
-                  'w-full p-4 text-left transition-colors hover:bg-[#20324A]/65',
-                  activeReport?.id === rep.id && 'bg-[#20324A]'
+                  'w-full p-4 text-left transition-colors hover:bg-[#F1F5F8]',
+                  activeReport?.id === rep.id && 'bg-[#F0EFF9]/70 border-l-2 border-l-[#7771B9]'
                 )}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono-tabular text-[11px] font-semibold text-[#38BDF8]">
+                  <span className="font-mono-tabular text-[11px] font-semibold text-[#7771B9]">
                     {rep.id}
                   </span>
                   <RegionCodeChip code={rep.regionCode} />
                 </div>
-                <div className="mt-1 font-medium text-[#F8FAFC] text-[13px]">{rep.title}</div>
-                <div className="mt-1.5 flex items-center justify-between text-[11px] text-[#A7B4C7]">
+                <div className="mt-1 font-semibold text-[#172B3D] text-[13px]">{rep.title}</div>
+                <div className="mt-1.5 flex items-center justify-between text-[11px] text-[#63778A]">
                   <span>{rep.disasterType} · {rep.status}</span>
                   <span>{formatTimestampCompact(rep.generatedAt)}</span>
                 </div>
@@ -127,6 +128,7 @@ export const SituationReportsPage: React.FC = () => {
           <AuthoritySurface className="flex h-[580px] flex-col overflow-hidden lg:col-span-8">
             <PanelHeader
               title="Structured Report Preview"
+              accentColor="#3678B8"
               rightSlot={
                 <div className="flex items-center gap-2">
                   <DataClassBadge dataClass={activeReport.dataClass} />
@@ -135,7 +137,7 @@ export const SituationReportsPage: React.FC = () => {
                     onClick={downloadMarkdown}
                     className="aegis-btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-[11px]"
                   >
-                    <Download className="h-3 w-3 text-[#38BDF8]" />
+                    <Download className="h-3 w-3 text-[#7771B9]" />
                     <span>.MD</span>
                   </button>
                   <button
@@ -143,7 +145,7 @@ export const SituationReportsPage: React.FC = () => {
                     onClick={downloadJson}
                     className="aegis-btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-[11px]"
                   >
-                    <Download className="h-3 w-3 text-[#2DD4BF]" />
+                    <Download className="h-3 w-3 text-[#168A96]" />
                     <span>.JSON</span>
                   </button>
                 </div>
@@ -151,69 +153,69 @@ export const SituationReportsPage: React.FC = () => {
             />
 
             <div className="flex-1 overflow-y-auto p-5 space-y-5 text-[13px]">
-              <div className="rounded-xl border border-[#293B52] bg-[#111C2E] p-4">
-                <div className="font-mono-tabular text-[10px] tracking-widest text-[#38BDF8]">
+              <div className="rounded-[12px] border border-[#D5E0E8] bg-[#EAF0F5]/65 p-4">
+                <div className="font-mono-tabular text-[10px] font-semibold tracking-widest text-[#7771B9]">
                   {activeReport.classificationLine}
                 </div>
-                <h2 className="mt-1 font-display text-[20px] font-bold text-[#F8FAFC]">
+                <h2 className="mt-1 font-display text-[20px] font-bold text-[#172B3D]">
                   {activeReport.title}
                 </h2>
-                <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#293B52] pt-3 font-mono-tabular text-[11px] sm:grid-cols-4">
+                <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#D5E0E8] pt-3 font-mono-tabular text-[11px] sm:grid-cols-4">
                   <div>
-                    <span className="text-[#7C8BA1]">ID: </span>
-                    <span className="text-[#38BDF8]">{activeReport.id}</span>
+                    <span className="text-[#8293A3]">ID: </span>
+                    <span className="font-semibold text-[#3678B8]">{activeReport.id}</span>
                   </div>
                   <div>
-                    <span className="text-[#7C8BA1]">Region: </span>
-                    <span className="text-[#F8FAFC]">{activeReport.regionCode}</span>
+                    <span className="text-[#8293A3]">Region: </span>
+                    <span className="font-semibold text-[#172B3D]">{activeReport.regionCode}</span>
                   </div>
                   <div>
-                    <span className="text-[#7C8BA1]">Author: </span>
-                    <span className="text-[#2DD4BF]">Report Agent</span>
+                    <span className="text-[#8293A3]">Author: </span>
+                    <span className="font-semibold text-[#7771B9]">Report Agent</span>
                   </div>
                   <div>
-                    <span className="text-[#7C8BA1]">Issued: </span>
-                    <span className="text-[#F8FAFC]">{formatTimestampCompact(activeReport.generatedAt)}</span>
+                    <span className="text-[#8293A3]">Issued: </span>
+                    <span className="text-[#172B3D]">{formatTimestampCompact(activeReport.generatedAt)}</span>
                   </div>
                 </div>
               </div>
 
               <div>
                 <div className="aegis-label mb-1.5">1. Executive Summary</div>
-                <p className="leading-relaxed text-[#A7B4C7]">{activeReport.summary}</p>
+                <p className="leading-relaxed text-[#63778A]">{activeReport.summary}</p>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="rounded-xl border border-[#293B52] bg-[#111C2E] p-4">
+                <div className="rounded-[12px] border border-[#D5E0E8] bg-[#F1F5F8] p-4">
                   <div className="aegis-label mb-2">2. Affected Locations</div>
-                  <ul className="space-y-1.5 text-[12px] text-[#A7B4C7]">
+                  <ul className="space-y-1.5 text-[12px] text-[#63778A]">
                     {activeReport.affectedLocations.map((loc, i) => (
                       <li key={i}>• {loc}</li>
                     ))}
                   </ul>
                 </div>
-                <div className="rounded-xl border border-[#293B52] bg-[#111C2E] p-4 space-y-2 text-[12px]">
+                <div className="rounded-[12px] border border-[#D5E0E8] bg-[#F1F5F8] p-4 space-y-2 text-[12px]">
                   <div className="aegis-label">3. Operations &amp; Risk Summary</div>
-                  <div className="text-[#A7B4C7]">
-                    <strong className="text-[#F8FAFC]">Risk:</strong> {activeReport.riskSummary}
+                  <div className="text-[#63778A]">
+                    <strong className="text-[#172B3D]">Risk:</strong> {activeReport.riskSummary}
                   </div>
-                  <div className="text-[#A7B4C7]">
-                    <strong className="text-[#F8FAFC]">Incidents:</strong> {activeReport.incidentSummary}
+                  <div className="text-[#63778A]">
+                    <strong className="text-[#172B3D]">Incidents:</strong> {activeReport.incidentSummary}
                   </div>
-                  <div className="text-[#A7B4C7]">
-                    <strong className="text-[#F8FAFC]">Rescue:</strong> {activeReport.rescueStatus}
+                  <div className="text-[#63778A]">
+                    <strong className="text-[#172B3D]">Rescue:</strong> {activeReport.rescueStatus}
                   </div>
-                  <div className="text-[#A7B4C7]">
-                    <strong className="text-[#F8FAFC]">Resources:</strong> {activeReport.resourceStatus}
+                  <div className="text-[#63778A]">
+                    <strong className="text-[#172B3D]">Resources:</strong> {activeReport.resourceStatus}
                   </div>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-[#F59E0B]/40 bg-[#F59E0B]/10 p-4">
-                <div className="aegis-label text-[#FBBF24] mb-1.5">
+              <div className="rounded-[12px] border border-[#EED6AA] bg-[#FBF3E5] p-4">
+                <div className="mb-1.5 font-sans text-[11px] font-semibold uppercase tracking-[0.06em] text-[#D69A3B]">
                   4. Unresolved Information &amp; Data Gaps
                 </div>
-                <ul className="space-y-1 text-[12px] text-[#FBBF24]">
+                <ul className="space-y-1 text-[12px] text-[#172B3D]">
                   {activeReport.unresolvedGaps.map((g, i) => (
                     <li key={i}>• {g}</li>
                   ))}
@@ -222,7 +224,7 @@ export const SituationReportsPage: React.FC = () => {
 
               <div>
                 <div className="aegis-label mb-1.5">5. Recommendations (For Human Review)</div>
-                <ul className="space-y-1 text-[12px] text-[#A7B4C7]">
+                <ul className="space-y-1 text-[12px] text-[#63778A]">
                   {activeReport.recommendations.map((rec, i) => (
                     <li key={i}>• {rec}</li>
                   ))}
